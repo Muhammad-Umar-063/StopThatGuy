@@ -13,8 +13,12 @@ export type { MovementContext, MovementInput, MovementState } from '../movement/
 const distance = (a: Pose['position'], b: Pose['position']) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const nearPose = (a: Pose, b: Pose) => distance(a.position, b.position) < 1e-5
   && Math.abs(Math.atan2(Math.sin(a.yaw - b.yaw), Math.cos(a.yaw - b.yaw))) < 1e-5;
-export function safePresentationSegment(from: Pose, to: Pose, context: MovementContext): boolean {
-  return sweepBody(from.position, to.position, context.world.world.colliders, movementBody(context)).fraction === 1;
+export type PresentationBody = 'onFoot' | 'bicycle' | 'scooter' | 'lift';
+export function safePresentationSegment(from: Pose, to: Pose, context: MovementContext, body: PresentationBody = 'onFoot'): boolean {
+  const dimensions = body === 'lift'
+    ? { ...movementBody(context), radiusM: context.tuning.vehicles.liftBodyRadiusM }
+    : movementBody(context, body);
+  return sweepBody(from.position, to.position, context.world.world.colliders, dimensions).fraction === 1;
 }
 /** Restore exact known memory, never infer/reset missing fields to a plausible default. */
 export function restoreGroundedPrediction(player: PlayerRecord, checkpoint: GroundedPredictionCheckpoint, context: MovementContext): MovementState | null {
@@ -64,7 +68,7 @@ export function restoreGroundedPrediction(player: PlayerRecord, checkpoint: Grou
 export { validPredictionEnvelope } from './validation.js';
 
 /** Remote route interpolation/extrapolation: connectors without full public memory hold. */
-export function routePresentationPose(a: { pose: Pose; route: RouteProgress | null }, b: { pose: Pose; route: RouteProgress | null }, t: number, context: MovementContext): Pose | null {
+export function routePresentationPose(a: { pose: Pose; route: RouteProgress | null }, b: { pose: Pose; route: RouteProgress | null }, t: number, context: MovementContext, body: PresentationBody = 'onFoot'): Pose | null {
   if (!a.route || !b.route || a.route.edgeId !== b.route.edgeId) return null;
   const edge = context.world.edges.get(a.route.edgeId)?.edge;
   if (!edge || !nearPose(poseOnRoute(context.world, a.route), a.pose) || !nearPose(poseOnRoute(context.world, b.route), b.pose)) return null;
@@ -72,5 +76,5 @@ export function routePresentationPose(a: { pose: Pose; route: RouteProgress | nu
   const lateralOffsetM = a.route.lateralOffsetM + (b.route.lateralOffsetM - a.route.lateralOffsetM) * t;
   if (distanceM < 0 || distanceM > edge.lengthM || lateralOffsetM < Math.min(...edge.laneOffsetsM) || lateralOffsetM > Math.max(...edge.laneOffsetsM)) return null;
   const pose = poseOnRoute(context.world, { ...b.route, distanceM, lateralOffsetM });
-  return safePresentationSegment(t > 1 ? b.pose : a.pose, pose, context) ? pose : null;
+  return safePresentationSegment(t > 1 ? b.pose : a.pose, pose, context, body) ? pose : null;
 }

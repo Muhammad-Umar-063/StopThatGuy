@@ -30,7 +30,7 @@ export class MovementPresentation {
   constructor(world: WorldData, tuning: GameTuning) {
     this.context = { world: indexWorld(structuredClone(world)), tuning: structuredClone(tuning), dtMs: 1000 / tuning.timing.simulationHz };
     const safe = (a: Pose, b: Pose) => safePresentationSegment(a, b, this.context);
-    this.history = new RemoteHistory(this.context.dtMs, safe, (a, b, t) => routePresentationPose(a, b, t, this.context)); this.correction = new PoseCorrection(safe);
+    this.history = new RemoteHistory(this.context.dtMs, (a, b, entity) => safePresentationSegment(a, b, this.context, entity.body), (a, b, t) => routePresentationPose(a, b, t, this.context, b.body)); this.correction = new PoseCorrection(safe);
   }
   accept(snapshot: ServerSnapshot, localId: string, now: number): boolean {
     if (this.disposed || !this.clock(now)) return false;

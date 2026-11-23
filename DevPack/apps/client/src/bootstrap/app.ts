@@ -1,4 +1,4 @@
-import { Engine } from '@babylonjs/core/Engines/engine.js';
+import { createGameEngine } from './engine.js';
 import { CONFIG_VERSION, PROTOCOL_VERSION, type UiViewModel } from '@stopthatguy/shared';
 import { LISBON_CITY_WORLD } from '@stopthatguy/world';
 import { createNetworkAdapter } from '../network/adapter.js';
@@ -26,9 +26,9 @@ export function startChaseApp() {
   const hasTouch=()=>navigator.maxTouchPoints>0||coarse.matches;
   document.documentElement.dataset.touch=String(hasTouch());
   const endpoint=import.meta.env.VITE_SERVER_URL || `${location.protocol}//${location.hostname}:2620`;
-  const adapter=createNetworkAdapter({endpoint,versions:{protocolVersion:PROTOCOL_VERSION,configVersion:CONFIG_VERSION,worldVersion:LISBON_CITY_WORLD.worldVersion}});
+  const adapter=createNetworkAdapter({endpoint,presentation:{world:LISBON_CITY_WORLD},versions:{protocolVersion:PROTOCOL_VERSION,configVersion:CONFIG_VERSION,worldVersion:LISBON_CITY_WORLD.worldVersion}});
   canvas.hidden=false;
-  const engine=new Engine(canvas,true);
+  const engine=createGameEngine(canvas);
   engine.setHardwareScalingLevel(1/(Math.min(devicePixelRatio,1.5)*.75));
   const listeners=new AbortController();
   const unmountLobby=mountLobby(lobby,adapter), unmountHud=mountChaseHud(hud,adapter);
@@ -144,7 +144,7 @@ export function startChaseApp() {
   },1000/30);
   const render=()=>{
     if(disposed||!city)return;
-    city.render(Math.min(.1,engine.getDeltaTime()/1000));renderedFrames++;
+    city.render(Math.min(.1,engine.getDeltaTime()/1000),adapter.samplePresentation(performance.now()));renderedFrames++;
     document.documentElement.dataset.renderer='running';
     status.textContent=`Lisbon · online chase · protocol v${PROTOCOL_VERSION}`;
   };
@@ -160,6 +160,6 @@ export function startChaseApp() {
   window.addEventListener('pagehide',()=>{void shutdown();},{signal:listeners.signal});
   void reloadCity();
   return {shutdown,inspect:()=>({view:adapter.getView(),snapshot:adapter.getSnapshot(),history:[...history],assetState,assetError,
-    renderedFrames,city:city?.inspect()??null,inputActive:inputEnabled,touch:touch.inspect(),
+    renderedFrames,presentation:adapter.presentationDiagnostics(),city:city?.inspect()??null,inputActive:inputEnabled,touch:touch.inspect(),
     held:combineInputSamples({held:keyboard.held(),actions:[]},{held:touch.held(),actions:[]}).held,diagnostics:adapter.diagnostics(),disposed})};
 }

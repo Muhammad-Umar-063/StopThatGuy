@@ -159,6 +159,7 @@ export class RiderAnimation {
     Quaternion.RotationYawPitchRollToRef(0,-.18*this.stumble,0,this.additive);
     j.get('neck')!.rotationQuaternion!.multiplyInPlace(this.additive);
   }
+  get currentPhase(){return this.phase;}
   inspect(){return {phase:this.phase,blend:this.blend,stumble:this.stumble,seat:this.binding?.seat.id??null,contacts:this.limbs.map((l,i)=>({kind:i<2?'palm':'sole',side:i%2===0?'L':'R',errorM:l.errorM,reachM:l.reachM,availableM:l.lengthM})),disposed:this.disposed};}
   dispose(){if(this.disposed)return;if(!this.character.isDisposed)this.reset();this.binding=null;this.lastFrame=null;this.disposed=true;}
 }

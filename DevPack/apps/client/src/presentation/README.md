@@ -3,7 +3,7 @@
 `createNetworkAdapter({ endpoint, versions, tuning, presentation: { world } })`
 enables the provider with **explicit accepted** `WorldData` and `GameTuning`.
 Alternatively call `enablePresentation(world)` before admission; passing `null`
-disposes the provider. Missing context leaves normal bootstrap prediction-disabled.
+disposes the provider. Missing context disables prediction; normal bootstrap now supplies the accepted city.
 There is no implicit city, fixture, mounted mode, or client-authoritative outcome.
 
 ## D's integration seam (after reviewed manual integration)
@@ -22,8 +22,7 @@ There is no implicit city, fixture, mounted mode, or client-authoritative outcom
 - `presentationDiagnostics()` exposes bounded ledger/history counts, generation,
   active/checkpoint flags and disposal state for acceptance/debugging.
 
-Do not bind provisional T021 schemas/configuration until they are accepted and
-integrated. T022 uses accepted city-1/provisional-4. Mounted/vehicle/passenger
+Batch5 integration binds accepted city-2/provisional-5. Mounted/vehicle/passenger
 prediction remains disabled; remote vehicle poses may interpolate safely.
 
 ## Checkpoint and timing contract
@@ -88,5 +87,6 @@ The built lab has its own build entry under ignored test-results; no shared Vite
 configuration changes. Its isolated Vite cache avoids changing normal-app dev
 optimization state. D should register these exact commands in root browser gates.
 Screenshots/reports are in `tests/integration/batch5/prediction/evidence/`.
-Normal app/city binding, combined batch5 behavior, mounted prediction, six-client
-latency profiling and physical-device performance are not claimed by this lab.
+This isolated lab does not establish normal-app assembly. The integration suite
+adds real-game rider/vehicle checks; mounted prediction, six-client latency
+profiling and physical-device performance remain unverified.

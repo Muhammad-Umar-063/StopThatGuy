@@ -10,7 +10,7 @@
     {
       "name": "100ms RTT + ordered jitter: authoritative movement, local prediction, remote interpolation and automatic camera",
       "details": {
-        "predictedFrames": 69,
+        "predictedFrames": 67,
         "maxSteps": 5,
         "source": "predicted",
         "remote": "interpolated"
@@ -19,9 +19,9 @@
     {
       "name": "200ms RTT + ordered jitter: authoritative movement, local prediction, remote interpolation and automatic camera",
       "details": {
-        "predictedFrames": 126,
+        "predictedFrames": 133,
         "maxSteps": 7,
-        "source": "predicted",
+        "source": "authoritative",
         "remote": "interpolated"
       }
     },

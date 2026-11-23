@@ -22,14 +22,17 @@
     "start:server": "npm run start --workspace @stopthatguy/server",
     "preview:client": "npm run preview --workspace @stopthatguy/client",
     "test:assets": "tsx scripts/assets/build.ts --check && tsx --conditions=stopthatguy-source --test scripts/assets/workflow.test.ts scripts/assets/runtime.test.mjs",
-    "test:browser": "npm run test:browser -w @stopthatguy/client && node scripts/assets/browser.mjs --dev && node scripts/assets/browser.mjs && node apps/client/src/camera/browser/acceptance.mjs --dev && node apps/client/src/camera/browser/acceptance.mjs && node apps/client/src/render/environment/browser.mjs && npm run test:characters:browser && npm run test:vehicles:browser && npm run test:chase:browser && npm run test:touch:browser",
+    "test:browser": "npm run test:browser -w @stopthatguy/client && node scripts/assets/browser.mjs --dev && node scripts/assets/browser.mjs && node apps/client/src/camera/browser/acceptance.mjs --dev && node apps/client/src/camera/browser/acceptance.mjs && node apps/client/src/render/environment/browser.mjs && npm run test:characters:browser && npm run test:vehicles:browser && npm run test:chase:browser && npm run test:touch:browser && npm run test:vehicle-authority:browser && npm run test:prediction:browser && npm run test:riding:browser",
     "test:environment": "tsx --conditions=stopthatguy-source --test apps/client/src/render/environment/environment.test.mjs",
     "test:characters": "tsx --conditions=stopthatguy-source --test apps/client/src/render/characters/characters.test.mjs",
     "test:characters:browser": "node apps/client/src/render/characters/browser.mjs --dev && node apps/client/src/render/characters/browser.mjs",
     "test:vehicles": "tsx --conditions=stopthatguy-source --test apps/client/src/render/vehicles/vehicles.test.mjs",
     "test:vehicles:browser": "node apps/client/src/render/vehicles/browser.mjs --dev && node apps/client/src/render/vehicles/browser.mjs",
     "test:chase:browser": "node tests/integration/chase/browser.mjs --dev && node tests/integration/chase/browser.mjs",
-    "test:touch:browser": "node tests/integration/batch5/touch/browser.mjs --dev && node tests/integration/batch5/touch/browser.mjs"
+    "test:touch:browser": "node tests/integration/batch5/touch/browser.mjs --dev && node tests/integration/batch5/touch/browser.mjs",
+    "test:vehicle-authority:browser": "node tests/integration/batch5/vehicles/browser.mjs --dev && node tests/integration/batch5/vehicles/browser.mjs && node tests/integration/batch5/vehicles/browser.mjs --touch",
+    "test:prediction:browser": "node tests/integration/batch5/prediction/browser.mjs --dev && node tests/integration/batch5/prediction/browser.mjs",
+    "test:riding:browser": "node tests/integration/batch5/riding/browser.mjs --dev && node tests/integration/batch5/riding/browser.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

@@ -144,7 +144,10 @@ async function getJson(url: string): Promise<unknown> {
 interface PageResult {
   marker: string | null;
   status: string | null;
-  framesInOneSecond: number;
+  callbackCount: number;
+  elapsedMs: number;
+  framesPerSecond: number;
+  diagnostics: unknown;
   errors: string[];
   warnings: string[];
 }
@@ -212,20 +215,22 @@ async function inspectPage(debugPort: number, url: string): Promise<PageResult> 
       marker = ((await evaluate("document.documentElement.dataset.renderer ?? null")) as string | null) ?? null;
     }
     const status = (await evaluate("document.getElementById('status')?.textContent ?? null")) as string | null;
-    const framesInOneSecond = Number(
-      await evaluate(`new Promise((done) => { const start = performance.now(); let frames = 0;
-        const tick = () => { frames++; performance.now() - start < 1000 ? requestAnimationFrame(tick) : done(frames); };
-        requestAnimationFrame(tick); })`),
-    );
+    const measurement = await evaluate(`new Promise((done) => { const start = performance.now(); let frames = 0;
+      const tick = () => { frames++; const elapsedMs = performance.now()-start;
+        elapsedMs < 1000 ? requestAnimationFrame(tick) : done({frames,elapsedMs,framesPerSecond:frames*1000/elapsedMs}); };
+      requestAnimationFrame(tick); })`) as {frames:number;elapsedMs:number;framesPerSecond:number};
+    const diagnostics = await evaluate("window.chaseApp?.inspect?.() ?? null");
     const shot = (await send("Page.captureScreenshot", { format: "png" })) as { data: string };
     writeFileSync(join(RESULTS_DIR, "screenshot.png"), Buffer.from(shot.data, "base64"));
-    return { marker, status, framesInOneSecond, errors, warnings };
+    return { marker, status, callbackCount:measurement.frames, elapsedMs:measurement.elapsedMs, framesPerSecond:measurement.framesPerSecond, diagnostics, errors, warnings };
   } finally {
     ws.close();
     await fetch(`http://127.0.0.1:${debugPort}/json/close/${target.id}`).catch(() => undefined);
   }
 }
 
+let observedBrowser: string | null = null;
+let observedPage: PageResult | null = null;
 async function run(): Promise<{ browser: string; page?: PageResult }> {
   rmSync(RESULTS_DIR, { recursive: true, force: true });
   mkdirSync(RESULTS_DIR, { recursive: true });
@@ -284,10 +289,11 @@ async function run(): Promise<{ browser: string; page?: PageResult }> {
     const version = (await waitFor("browser DevTools endpoint", browser, () => getJson(`http://127.0.0.1:${debugPort}/json/version`))) as { Browser?: string };
     record("browser started", true, `${version.Browser ?? "unknown"} (headless, SwiftShader WebGL)`);
 
-    const page = await inspectPage(debugPort, previewUrl);
+    observedBrowser = version.Browser ?? browserPath!;
+    const page = observedPage = await inspectPage(debugPort, previewUrl);
     record("renderer started", page.marker === "running", `html[data-renderer] = ${JSON.stringify(page.marker)}`);
     record("status label", page.status?.includes(`protocol v${PROTOCOL_VERSION}`) === true, JSON.stringify(page.status));
-    record("render loop advancing", page.framesInOneSecond >= MIN_FRAMES_PER_SECOND, `${page.framesInOneSecond} frames in 1 s (minimum ${MIN_FRAMES_PER_SECOND})`);
+    record("render loop advancing", page.framesPerSecond >= MIN_FRAMES_PER_SECOND, `${page.callbackCount} callbacks over ${page.elapsedMs.toFixed(1)} ms = ${page.framesPerSecond.toFixed(2)} FPS (minimum ${MIN_FRAMES_PER_SECOND})`);
     for (const warning of page.warnings) console.log(`  ⚠ ${warning}`);
     record("no console errors", page.errors.length === 0, page.errors.length ? page.errors.join(" | ") : "no errors, exceptions or failed resources");
     return { browser: version.Browser ?? browserPath!, page };
@@ -323,7 +329,7 @@ if (leftovers.length) {
 mkdirSync(RESULTS_DIR, { recursive: true });
 writeFileSync(
   join(RESULTS_DIR, "result.json"),
-  `${JSON.stringify({ ok: exitCode === 0, failure: failure ?? null, steps, browser: outcome?.browser ?? null, page: outcome?.page ?? null }, null, 2)}\n`,
+  `${JSON.stringify({ ok: exitCode === 0, failure: failure ?? null, steps, browser: outcome?.browser ?? observedBrowser, page: outcome?.page ?? observedPage }, null, 2)}\n`,
 );
 console.log(exitCode === 0 ? "\nSmoke check passed" : `\nSmoke check FAILED: ${failure}`);
 process.exit(exitCode);

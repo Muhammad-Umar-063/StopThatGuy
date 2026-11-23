@@ -1,5 +1,5 @@
 // Real server + normal app. Seed 4 selects a reproducible route; world/spawns/timing
-// and controls are unchanged. All gameplay actions below are trusted CDP keyboard events.
+// and controls are unchanged. All gameplay actions below are trusted CDP keyboard or touchscreen events.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { createServer, preview, build } from 'vite';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../../..');
 const results=resolve(root,'test-results/batch5-vehicles');mkdirSync(results,{recursive:true});
-const dev=process.argv.includes('--dev'),mode=dev?'dev':'built',quick=process.argv.includes('--quick');
-const report={mode,quick,dataSource:'independent real rooms; authored city/default rules; keyboard E and road movement; riding animation integration not asserted',ok:false,checks:[],errors:[]};
+const dev=process.argv.includes('--dev'),touch=process.argv.includes('--touch'),mode=(dev?'dev':'built')+(touch?'-touch':''),quick=process.argv.includes('--quick');
+const report={mode,quick,dataSource:'independent real rooms; authored city/default rules; keyboard lobby and keyboard/touch road movement; assembled prediction/riding; no mounted prediction',ok:false,checks:[],errors:[]};
 const processes=[],sockets=[],pages=[];let vite,profile;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pass=(name,details=true)=>{report.checks.push({name,details});console.log(`PASS ${name}`);};
@@ -46,6 +46,16 @@ try{
     const page={send,evaluate,snapshot:()=>evaluate('window.chaseApp.inspect()')};pages.push(page);return page;
   }
   const key=async(p,key,code,vk,type='press',modifiers=0)=>{
+    const button=p.touchGameplay&&({ArrowUp:'touch-forward',ArrowDown:'touch-brake',KeyE:'touch-interact'})[code];
+    if(button){
+      p.points??=new Map();
+      if(type!=='up'){
+        const point=await p.evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(button)});if(e.disabled)throw Error('disabled touch action');const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,id:1,force:1}})()`);
+        p.points.set(code,point);await p.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+      }
+      if(type!=='down'){const point=p.points.get(code);assert.ok(point);await p.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[point]});p.points.delete(code);}
+      return;
+    }
     if(type!=='up')await p.send('Input.dispatchKeyEvent',{type:key==='Enter'?'keyDown':'rawKeyDown',key,code,windowsVirtualKeyCode:vk,modifiers,...(key==='Enter'?{text:'\r'}:{})});
     if(type!=='down')await p.send('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk,modifiers});
   };
@@ -64,24 +74,39 @@ try{
   const localId=(await host.snapshot()).view.localPlayer.id;
   const local=async()=>(await host.snapshot()).snapshot.players.find(p=>p.id===localId);
   await tabTo(host,'renderCanvas');await host.send('Page.bringToFront');
+  if(touch){
+    await host.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
+    await host.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+    await until('touch controls visible',()=>host.evaluate("document.querySelector('#touch-forward').getBoundingClientRect().width>0"));
+    host.touchGameplay=true;
+  }
   await up(host,'down');await until('bike approach',async()=>(await local()).route.distanceM>=36,30000);
   await up(host,'up');await key(host,'ArrowDown','ArrowDown',40,'down');
   await until('braked to mount speed',async()=>(await local()).speedMps===0);
   await key(host,'ArrowDown','ArrowDown',40,'up');
   assert.equal((await host.snapshot()).view.actions.interact,'mount');
+  if(touch)assert.match(await host.evaluate("document.querySelector('#touch-interact').textContent"),/mount/i);
   await key(host,'e','KeyE',69);
   await until('authoritative bicycle claim',async()=>(await local()).locomotion==='bicycle');
   const vehicleId=(await local()).vehicleId;
   await until('independent observer sees same owner',async()=>(await guest.snapshot()).snapshot.vehicles.find(v=>v.id===vehicleId).ownerId===localId);
-  pass('normal app keyboard E mounts authored public bicycle; independent session agrees');await shot(host,'mounted');
+  await until('assembled rider seats on claimed bicycle',async()=>{const s=await host.snapshot(),r=s.city.actors.riders.find(r=>r.id===localId);return r?.vehicleId===vehicleId&&r.phase==='riding';});
+  const assembled=await host.snapshot();
+  assert.equal(assembled.city.actors.presentation.local,'authoritative','mounted motion remains authoritative');
+  assert.ok(assembled.presentation.history>0);
+  assert.ok(assembled.city.actors.riders.find(r=>r.id===localId).contacts.every(c=>c.errorM<.012));
+  pass(`normal app ${touch?'touch':'keyboard E'} mounts authored public bicycle; independent session agrees`);await shot(host,'mounted');
   const before=await local();await up(host,'down');await sleep(1500);await up(host,'up');
   await key(host,'ArrowDown','ArrowDown',40,'down');await until('mounted braking',async()=>(await local()).speedMps===0);
   await key(host,'ArrowDown','ArrowDown',40,'up');
   const after=await local();assert.ok(after.route.distanceM>before.route.distanceM+1);
   assert.deepEqual((await host.snapshot()).snapshot.vehicles.find(v=>v.id===vehicleId).pose,after.pose);
-  assert.equal((await host.snapshot()).view.actions.interact,'dismount');await key(host,'e','KeyE',69);
+  assert.equal((await host.snapshot()).view.actions.interact,'dismount');
+  if(touch)assert.match(await host.evaluate("document.querySelector('#touch-interact').textContent"),/dismount/i);
+  await key(host,'e','KeyE',69);
   await until('safe dismount',async()=>(await local()).locomotion==='onFoot');
   await until('observer sees released owner',async()=>(await guest.snapshot()).snapshot.vehicles.find(v=>v.id===vehicleId).ownerId===null);
+  await until('assembled rider completes dismount',async()=>(await host.snapshot()).city.actors.riders.find(r=>r.id===localId)?.phase==='onFoot');
   pass('mounted road movement, braking and safe dismount remain authoritative');await shot(host,'dismounted');
   for(const p of [host,guest]){await p.evaluate('window.chaseApp.shutdown()');assert.equal((await p.snapshot()).disposed,true);}
   pass('room and app cleanup');assert.deepEqual(report.errors,[]);report.ok=true;

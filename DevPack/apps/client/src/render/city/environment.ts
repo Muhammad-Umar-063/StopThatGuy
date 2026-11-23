@@ -9,6 +9,7 @@ import { Scene } from '@babylonjs/core/scene.js';
 import type { AssetContainer } from '@babylonjs/core/assetContainer.js';
 import type { WorldData } from '@stopthatguy/shared';
 import { block, face, ribbon } from '../environment/surfaces.js';
+import { boundsOccluded } from './occlusion.js';
 import { citySurfaces } from './layout.js';
 
 /** Provisional city assembly of the accepted Lisbon kit. Collision data is read-only.
@@ -79,11 +80,22 @@ export function createCityEnvironment(scene: Scene, world: WorldData, kit: Asset
   for(const m of meshes){const list=batches.get(m.material!.uniqueId)??[];list.push(m);batches.set(m.material!.uniqueId,list);}
   for(const list of batches.values()) if(list.length>1){const merged=Mesh.MergeMeshes(list,true,true);if(!merged)throw new Error('City mesh batching failed');merged.isPickable=false;merged.checkCollisions=false;}
   let instances=0;
+  const facades:{mesh:Mesh;far?:Mesh;corners:Vector3[];distant:boolean}[]=[];
+  const buildings=world.colliders.filter(c=>c.shape==='box');
   for(const m of [...kit.meshes]){
     if(!(m instanceof Mesh)||!m.getTotalVertices())continue;
     const chunks=placements.get(m.name.split('/')[0]!);m.isVisible=false;m.checkCollisions=false;m.isPickable=false;
     if(!chunks)continue;
     const original=m.computeWorldMatrix(true).clone(), inverse=Matrix.Invert(original);
+    // Distant detail LOD keeps the same two panel
+    // silhouettes/material, using 24 triangles instead of hundreds of bevel/slat faces.
+    let coarse:Mesh|undefined;
+    if(m.name==='window/shutter'){
+      const panels=[-1,1].map(side=>block(scene,`city:far-shutter:${side}`,{x:side*.57,y:1.13,z:.04},{x:.25,y:1.95,z:.12},m.material!));
+      coarse=Mesh.MergeMeshes(panels,true,true)??undefined;
+      if(!coarse)throw new Error('Shutter LOD batching failed');
+      coarse.parent=m.parent;coarse.isVisible=false;coarse.isPickable=false;
+    }
     // Thin instances share one culling bound. Separate street-sized chunks avoid
     // drawing every facade in the city whenever any window is in view.
     for(const [key,matrices] of chunks){
@@ -93,6 +105,13 @@ export function createCityEnvironment(scene: Scene, world: WorldData, kit: Asset
       chunk.makeGeometryUnique();
       chunk.thinInstanceSetBuffer('matrix',new Float32Array(matrices.flatMap(matrix=>Array.from(original.multiply(matrix).multiply(inverse).m))),16,true);
       chunk.thinInstanceRefreshBoundingInfo(true);chunk.freezeWorldMatrix();instances+=matrices.length;
+      let far:Mesh|undefined;
+      if(coarse){
+        far=coarse.clone(`${m.name}:city:${key}:far`,coarse.parent,true);far.makeGeometryUnique();far.isVisible=false;
+        far.thinInstanceSetBuffer('matrix',new Float32Array(matrices.flatMap(matrix=>Array.from(original.multiply(matrix).multiply(inverse).m))),16,true);
+        far.thinInstanceRefreshBoundingInfo(true);far.freezeWorldMatrix();
+      }
+      facades.push({mesh:chunk,far,corners:chunk.getBoundingInfo().boundingBox.vectorsWorld.map(v=>v.clone()),distant:false});
     }
   }
   for(const m of kit.materials)m.freeze();
@@ -100,5 +119,17 @@ export function createCityEnvironment(scene: Scene, world: WorldData, kit: Asset
   scene.clearColor=new Color4(.72,.82,.84,1);scene.fogMode=Scene.FOGMODE_LINEAR;scene.fogColor=new Color3(.72,.82,.84);scene.fogStart=100;scene.fogEnd=300;
   const sky=new HemisphericLight('city:sky',new Vector3(0,1,0),scene);sky.intensity=.85;sky.groundColor=new Color3(.39,.32,.25);
   const sun=new DirectionalLight('city:afternoon',new Vector3(-.65,-1,.45).normalize(),scene);sun.intensity=2;sun.diffuse=new Color3(1,.88,.7);
-  return {worldVersion:world.worldVersion,surfaceCount:surfaces.length,buildingCount:world.colliders.length,instances};
+  return {update(camera:Vector3,quality:'low'|'medium'='medium'){
+    // Cull only fittings whose complete bounds are hidden by one solid shell.
+    // Mixed planes, corners and overhangs stay visible unless fully occluded.
+    for(const entry of facades){
+      const {mesh,far,corners}=entry,visible=!boundsOccluded(camera,corners,buildings);
+      if(far){
+        const b=mesh.getBoundingInfo().boundingBox;
+        const distance=Math.hypot(Math.max(b.minimumWorld.x-camera.x,0,camera.x-b.maximumWorld.x),Math.max(b.minimumWorld.y-camera.y,0,camera.y-b.maximumWorld.y),Math.max(b.minimumWorld.z-camera.z,0,camera.z-b.maximumWorld.z));
+        entry.distant=distance>(quality==='low'?(entry.distant?20:30):(entry.distant?55:65));far.isVisible=visible&&entry.distant;
+      }
+      mesh.isVisible=visible&&!entry.distant;
+    }
+  },worldVersion:world.worldVersion,surfaceCount:surfaces.length,buildingCount:world.colliders.length,instances};
 }

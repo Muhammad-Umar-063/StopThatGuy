@@ -329,3 +329,22 @@ test('local replay and correction respect a real collision volume without moving
   assert.ok(view.sample(280)!.local!.pose.position.z>start.z+.5,'actually reaches the wall sweep');
   assert.deepEqual(snapshot,copy);view.dispose();
 });
+
+test('remote presentation respects bicycle and lift footprints, not pedestrian clearance',()=>{
+  const world=structuredClone(FIXTURE_WORLD);
+  world.colliders=[{id:'clearance-wall' as never,shape:'box',center:{x:.7,y:1,z:2},halfExtents:{x:.1,y:1,z:1},yaw:0}];
+  const context={world:indexWorld(world),tuning:DEFAULT_TUNING,dtMs:1000/30};
+  const a={position:{x:0,y:0,z:0},yaw:0},b={position:{x:0,y:0,z:2},yaw:0};
+  assert.equal(safePresentationSegment(a,b,context,'onFoot'),true);
+  assert.equal(safePresentationSegment(a,b,context,'bicycle'),false);
+  assert.equal(safePresentationSegment(a,b,context,'lift'),false);
+  const seen=new Set<string>();
+  const history=new RemoteHistory(1000/30,(a,b,e)=>{seen.add(e.body);return e.body==='onFoot';});
+  const first=frame(300),last=frame(303);
+  first.players[0]!.locomotion='bicycle';last.players[0]!.locomotion='bicycle';
+  history.push(first,1000);history.push(last,1100);
+  const shown=history.sample(1250)!;
+  assert.equal(shown.players[0]!.source,'authoritative');
+  assert.ok(shown.vehicles.every(v=>v.source==='authoritative'));
+  assert.ok(seen.has('bicycle')&&seen.has('lift'));
+});

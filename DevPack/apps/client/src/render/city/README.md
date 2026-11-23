@@ -1,6 +1,6 @@
 # T020 authored city presentation
 
-Normal bootstrap uses LISBON_CITY_WORLD (`lisbon-city-1`) on both client/server.
+Normal bootstrap uses LISBON_CITY_WORLD (`lisbon-city-2`) on both client/server.
 All physical road polylines, flat junction landings and lane widths come from the
 world data. Each building shell follows an authored collider. Decorative surfaces
 never register gameplay collision. T011 first-street preview remains unchanged.
@@ -13,13 +13,21 @@ No new external art/font asset. Architecture remains sparse beyond the route
 corridors; ground at building grades and detailed street dressing need the later
 full-map pass. No device FPS claim.
 
-T015 characters use server poses and speed-driven clips. T010 camera smooths only
-the view. T022 prediction/entity interpolation is not implemented, so 15 Hz actor
-position steps remain visible. Robber scooter locomotion currently retains its
-character representation; mounted/rider animation remains T023. Parked T019
-vehicles follow actual snapshot positions, use their published visual definitions,
-and offer no boarding/driving actions until T021. They are visual references,
-not authoritative dynamic obstacles. No local actor decides movement or results.
+T022 supplies bounded on-foot prediction and remote interpolation; the automatic
+camera follows the local displayed pose. HUD, modes, seats, captures and results
+remain authoritative. T021 vehicle records drive the T023 rider anchors; each
+vehicle updates once before its riders. Robber scooter removal waits for dismount
+completion, and player render slots retain identity across departures. No mounted
+prediction is enabled. T026 still owns detailed interaction feedback.
+
+Opaque authored building boxes conservatively cull decorative chunks only when all
+eight bounding corners are occluded by one box. Distant shutters retain two colored
+panels while omitting fine slats (medium65/55m hysteresis, low30/20m). Actual roads,
+building shells, collision and gameplay obstacles are unaffected. The far plane
+matches the300m opaque fog endpoint. Software WebGL automatically selects low
+quality and disables multisample AA; hardware retains AA. Low rendering resolution
+is60% with capped pixel ratio; medium75%. Manual quality still overrides auto LOD.
+These are software-renderer reliability improvements, not accepted device targets.
 
 Scene loads use abortable registered-asset loaders. Whole scenes own all lights,
 meshes, materials, instances and actors, and dispose on leave/rematch/retry. Input,

@@ -1,6 +1,6 @@
 # Verification and release acceptance
 
-No test has been executed for this documentation pack. This file defines implementation requirements.
+This file defines verification requirements. Executed evidence and limitations are recorded per task in coordination/handoffs/ and coordination/integration/.
 
 ## Test layers
 
@@ -71,8 +71,8 @@ npm run check     # the one required command
 | 1 | `npm run typecheck` | Every workspace, plus `scripts/` and `tests/`, typechecks; shared and simulation sources cannot use DOM or Node APIs | Runtime behaviour |
 | 2 | `npm run build` | shared → simulation → client bundle and server JavaScript compile | That they start |
 | 3 | `npm test` | Contract validation, fixture consistency, world/asset validators, simulation rules and determinism, compiled-package resolution, cross-package boundaries (`tests/`) | Browser or network behaviour |
-| 4 | `npm run validate` | Registered world data (currently `FIXTURE_WORLD`) and `assets/manifest.json` pass structural, reference and provenance-field checks | Reachability, collider placement, license truth (listed by the command) |
-| 5 | `npm run smoke` | The built server answers `/health` with the expected protocol/config versions; the built client renders the smoke scene in headless Chrome, its render loop advances, and the console has no errors, exceptions or failed resources | Gameplay, input, multiplayer, real-GPU or device performance |
+| 4 | `npm run validate` | Registered fixtures/authored worlds and asset manifests pass structural, reference and provenance-field checks | Reachability, collider placement, license truth (listed by the command) |
+| 5 | `npm run smoke` | The built server answers `/health` with the expected protocol/config versions; the built client renders the normal city app in headless Chrome, its render loop advances, and the console has no errors, exceptions or failed resources | Gameplay, input, multiplayer, real-GPU or device performance |
 
 Expected outcome: every step reports success and the command exits 0. Smoke artifacts (`result.json`, `screenshot.png`) are written to `test-results/smoke/`, which is Git-ignored. Missing build output or a missing browser **fails** the smoke step; it is never reported as skipped or passed.
 
@@ -126,3 +126,22 @@ Artifacts default to ignored test-results subdirectories; CI uploads them.
 CAMERA_EVIDENCE_DIR and ENVIRONMENT_EVIDENCE_DIR explicitly select curated
 tracked evidence destinations when needed. Do not refresh committed screenshots
 merely by running normal verification.
+
+## Batch 5 acceptance registration
+
+The ordinary check includes vehicle authority, bounded prediction, riding/contact,
+touch/composite input and assembled actor/occlusion/LOD regressions. The full
+`npm run test:browser` preserves previous gates and adds:
+
+- `test:touch:browser`: development and built touch lifecycle/availability.
+- `test:vehicle-authority:browser`: normal real-server app in dev/built keyboard
+  and built touch modes; ownership agreement, rider seating/contact, authoritative
+  mounted motion and safe dismount observed by an independent client.
+- `test:prediction:browser`: real-server checkpoint/latency presentation harness
+  in dev/built; its diagnostic geometry is not a final art test.
+- `test:riding:browser`: dev/built authored rider fixtures and lifecycle checks.
+
+Smoke divides callback count by actual elapsed time and retains failed diagnostics;
+the existing minimum remains 5 FPS. Software rendering/emulation is not low-end
+hardware or physical Android acceptance. Use the current batch's shared browser
+lock for all browser commands and smoke.

@@ -2,7 +2,7 @@ import type { AuthoritativeSnapshot, Pose, RouteProgress } from '@stopthatguy/sh
 
 export interface PresentedEntity { id: string; pose: Pose; source: 'authoritative' | 'interpolated' | 'extrapolated'; }
 export interface RemotePresentation { players: PresentedEntity[]; robber: PresentedEntity | null; vehicles: PresentedEntity[]; stale: boolean; }
-type Entity = { id: string; pose: Pose; route: RouteProgress | null; mode: string };
+export type Entity = { body: 'onFoot' | 'bicycle' | 'scooter' | 'lift'; id: string; pose: Pose; route: RouteProgress | null; mode: string };
 type Sample = { snapshot: AuthoritativeSnapshot; receivedAt: number };
 export const copyPose = (pose: Pose): Pose => ({ position: { ...pose.position }, yaw: pose.yaw });
 export function blendPose(a: Pose, b: Pose, t: number): Pose {
@@ -10,11 +10,11 @@ export function blendPose(a: Pose, b: Pose, t: number): Pose {
   return { position: { x: a.position.x + (b.position.x - a.position.x) * t,
     y: a.position.y + (b.position.y - a.position.y) * t, z: a.position.z + (b.position.z - a.position.z) * t }, yaw: a.yaw + deltaYaw * t };
 }
-const entities = (s: AuthoritativeSnapshot) => ({
-  players: s.players.map(p => ({ id: p.id as string, pose: p.pose, route: p.route,
+const entities = (s: AuthoritativeSnapshot): Record<'players' | 'robber' | 'vehicles', Entity[]> => ({
+  players: s.players.map(p => ({ body: p.locomotion === 'bicycle' || p.locomotion === 'scooter' ? p.locomotion : p.locomotion === 'passenger' ? 'lift' : 'onFoot', id: p.id as string, pose: p.pose, route: p.route,
     mode: JSON.stringify([p.locomotion, p.participation, p.connection, p.vehicleId, p.seatIndex, p.status.stunnedUntilTick]) })),
-  robber: s.robber ? [{ id: 'robber', pose: s.robber.pose, route: s.robber.route, mode: `${s.robber.locomotion}:${s.robber.aiState}` }] : [],
-  vehicles: s.vehicles.map(v => ({ id: v.id as string, pose: v.pose, route: v.route,
+  robber: s.robber ? [{ body: s.robber.locomotion === 'scooter' ? 'scooter' : 'onFoot', id: 'robber', pose: s.robber.pose, route: s.robber.route, mode: `${s.robber.locomotion}:${s.robber.aiState}` }] : [],
+  vehicles: s.vehicles.map(v => ({ body: v.type, id: v.id as string, pose: v.pose, route: v.route,
     mode: JSON.stringify([v.type, v.availability, v.ownerId, v.passengerIds, v.stolen]) })),
 });
 const sameRoute = (a: Entity, b: Entity) => a.mode === b.mode && !!a.route && a.route.edgeId === b.route?.edgeId;
@@ -22,7 +22,7 @@ const sameRoute = (a: Entity, b: Entity) => a.mode === b.mode && !!a.route && a.
 /** Render history only. Explicit caller time; owns no clocks/listeners and never changes snapshots. */
 export class RemoteHistory {
   private samples: Sample[] = [];
-  constructor(private readonly stepMs: number, private readonly safe: (from: Pose, to: Pose) => boolean,
+  constructor(private readonly stepMs: number, private readonly safe: (from: Pose, to: Pose, entity: Entity) => boolean,
     private readonly routePose: (a: Entity, b: Entity, t: number) => Pose | null = (a, b, t) => blendPose(a.pose, b.pose, t)) {
     if (!Number.isFinite(stepMs) || stepMs <= 0) throw new RangeError('Invalid simulation step');
   }
@@ -54,13 +54,13 @@ export class RemoteHistory {
     const past = entities(before.snapshot), future = entities(after.snapshot);
     const previous = this.samples.at(-2);
     const extrapolateFrom = previous && entities(previous.snapshot);
-    const read = (group: keyof typeof current, safe: (a: Pose, b: Pose) => boolean, stepMs: number): PresentedEntity[] => {
+    const read = (group: keyof typeof current, safe: (a: Pose, b: Pose, entity: Entity) => boolean, stepMs: number): PresentedEntity[] => {
       return current[group].map(entity => {
         let pose = entity.pose, source: PresentedEntity['source'] = 'authoritative';
         const a = past[group].find(e => e.id === entity.id), b = future[group].find(e => e.id === entity.id);
         if (latest.snapshot.match.phase === 'chase' && a && b && sameRoute(a, b) && sameRoute(b, entity)) {
           const span = (after.snapshot.match.tick - before.snapshot.match.tick) * stepMs;
-          if (span > 0 && span <= 250 && safe(a.pose, b.pose)) {
+          if (span > 0 && span <= 250 && safe(a.pose, b.pose, entity)) {
             const candidate = this.routePose(a, b, Math.max(0, Math.min(1, (target - before.snapshot.match.tick) * stepMs / span)));
             if (candidate) { pose = candidate; source = 'interpolated'; }
           } else if (target <= latest.snapshot.match.tick && sameRoute(a, entity)) pose = a.pose;
@@ -72,7 +72,7 @@ export class RemoteHistory {
               entity.pose.position.y - previousEntity.pose.position.y, entity.pose.position.z - previousEntity.pose.position.z);
             if (elapsed > 0 && elapsed <= 250 && distance / (elapsed / 1000) <= 50) {
               const candidate = this.routePose(previousEntity, entity, 1 + aheadMs / elapsed);
-              if (candidate && safe(entity.pose, candidate)) { pose = candidate; source = 'extrapolated'; }
+              if (candidate && safe(entity.pose, candidate, entity)) { pose = candidate; source = 'extrapolated'; }
             }
           }
         }
