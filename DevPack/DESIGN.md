@@ -36,7 +36,7 @@ Extend the accepted T012 lobby and T018 HUD: Lisbon blue enamel street signs,
 legible room-code plaques and daylight surfaces. The live city is the visual
 center of play. Menus use quiet native controls; a chase never needs a mouse.
 Audience and scope follow docs/PRODUCT.md: English desktop browser flow now,
-Android touch later in T024. No Japan-market or localization claim.
+Android landscape touch in T024. No Japan-market or localization claim.
 
 This mirrors existing runtime tokens (model B), not a rebrand or generated theme.
 The canonical local contexts remain apps/client/src/ui/menu/DESIGN.md and
@@ -83,6 +83,7 @@ Small existing control/panel corners. No ornamental card grid or unlabeled icons
 | Form | ui/lobby/lobby.ts | Shared parseNickname/parseRoomCode, pending/error/retry, server ACK | Existing product scope | Existing lobby browser + chase browser |
 | Menu arrows | ui/menu/navigation.ts | Supplemental arrows/Escape, native Tab preserved | Existing product scope | Chase browser trusted keys |
 | Gameplay input | input/keyboard | Active only on gameplay surface; releases on blur/menu/leave | Existing product scope | Keyboard suite + chase browser |
+| Touch input | input/touch + input/composite | Same intents/shared action IDs; device-specific ordinary releases; global cancellation | Landscape thumb controls, portrait guidance; ui/touch/DESIGN.md | Touch unit + real touch browser |
 | HUD | ui/hud | Read-only server view; no focus or timing authority | Existing product scope | HUD suite + cue integration |
 | Loading | bootstrap/app.ts | Text status; retry cancels old generation; assets dispose on failure | Existing product scope | Blocked GLB browser retry |
 | Local menu | bootstrap/app.ts + native dialog | Escape resumes and restores canvas focus; world continues | Existing product scope | Chase browser |
@@ -94,6 +95,12 @@ Controls inherit hover, active, disabled and focus-visible states from lobby.css
 Loading does not start a server match. Lost sessions return to lobby recovery;
 Escape never silently forfeits. Results require explicit return-to-lobby or leave.
 The scope has no CRUD lists, searchable tables, date/select popup or sensitive input.
+
+T024 adds a touch composition variant without changing palette/type tokens. Two thumb
+groups reserve space beneath the HUD; duplicate keyboard action hints are replaced
+by labeled buttons with authoritative availability. Safe areas apply to controls,
+HUD and menu; lobby document scrolling remains unchanged. Portrait suspends input
+and suggests rotation while retaining menu access. No forced fullscreen/orientation.
 
 ## Do's and Don'ts
 
