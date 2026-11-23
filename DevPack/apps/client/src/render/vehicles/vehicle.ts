@@ -47,6 +47,7 @@ export async function loadVehicle(scene: Scene, type: VehicleType, options: { si
     if(lods.some(m=>m.length!==lods[0]!.length||m.length<4))throw new Error('Vehicle requires three complete articulated LODs');
     for(const group of lods)for(const mesh of group){mesh.checkCollisions=false;mesh.isPickable=false;mesh.receiveShadows=true;}
     const steering=definition.steering.map(name=>nodes.get(name)!),crank=definition.crank?nodes.get(definition.crank)!:null;
+    const pedalContacts=(definition.pedalContacts??[]).map(name=>nodes.get(name)!);
     const wheels=definition.wheels.map(w=>({node:nodes.get(w.pivot)!,radius:w.radiusM,angle:0}));
     for(const p of Object.keys(definition.pivots))nodes.get(p)!.rotationQuaternion=Quaternion.Identity();
     material=new StandardMaterial(`${type}:contact`,scene);material.diffuseColor=Color3.Black();material.specularColor=Color3.Black();material.disableLighting=true;material.disableDepthWrite=true;material.backFaceCulling=false;
@@ -78,6 +79,7 @@ export async function loadVehicle(scene: Scene, type: VehicleType, options: { si
         for(const steer of steering)Quaternion.RotationYawPitchRollToRef(-input.steeringRadians,0,0,steer.rotationQuaternion!);
         for(const wheel of wheels){wheel.angle=wrap(wheel.angle+input.speedMps*dt/wheel.radius);Quaternion.RotationYawPitchRollToRef(0,wheel.angle,0,wheel.node.rotationQuaternion!);}
         if(crank)Quaternion.RotationYawPitchRollToRef(0,wrap(pedal),0,crank.rotationQuaternion!);
+        for(const contact of pedalContacts)Quaternion.RotationYawPitchRollToRef(0,-wrap(pedal),0,contact.rotationQuaternion!);
         lastDistance=distance;select(distance);
       },
       setQuality(value){if(disposed)throw new Error('Vehicle disposed');if(value!=='low'&&value!=='medium')throw new RangeError('Unsupported vehicle quality');quality=value;lod=-1;select(lastDistance);},anchorToRef,

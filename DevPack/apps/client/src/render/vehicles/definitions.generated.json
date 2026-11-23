@@ -40,8 +40,28 @@
           0.31,
           -0.1
         ]
+      },
+      "pivot.contact.L": {
+        "parent": "pivot.crank",
+        "position": [
+          -0.14,
+          0,
+          0.15
+        ]
+      },
+      "pivot.contact.R": {
+        "parent": "pivot.crank",
+        "position": [
+          0.14,
+          0,
+          -0.15
+        ]
       }
     },
+    "pedalContacts": [
+      "pivot.contact.L",
+      "pivot.contact.R"
+    ],
     "wheels": [
       {
         "pivot": "pivot.wheel.front",
@@ -82,19 +102,19 @@
         ]
       },
       "foot.rider.L": {
-        "parent": "pivot.crank",
+        "parent": "pivot.contact.L",
         "position": [
-          -0.14,
+          0,
           0.025,
-          0.15
+          0
         ]
       },
       "foot.rider.R": {
-        "parent": "pivot.crank",
+        "parent": "pivot.contact.R",
         "position": [
-          0.14,
+          0,
           0.025,
-          -0.15
+          0
         ]
       }
     },

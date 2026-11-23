@@ -110,3 +110,16 @@ Real Android/low-end FPS, driver memory/thermal behavior and six-player performa
 remain unmeasured. User art approval and T020 gameplay presentation wiring remain
 pending. Riding, stumble, police and victory animation are later scope. No new
 package, purchased model, third-party archive or dependency-lock change is needed.
+
+## T023 extension — 23 November 2026
+
+The T015 record above is historical. A small original pelvis surface now provides
+actual saddle contact; current player triangles are13,344/4,624/1,972 and robber
+14,288/4,856/2,092. Skeleton/rest transforms and five GLB clips are unchanged.
+T023 adds renderer-only placement/contact-shadow control and a separate riding
+controller. See [T023 evidence](../animation/EVIDENCE.md) for1,440 actual-skinned
+contact poses, real dev/built views, lifecycle review and exact remaining gates.
+Normal foot cadence, grounding, LOD and cleanup tests remain passing. The existing
+character browser suite passed again in dev and built modes: seven views and 18
+motion/input/lifecycle checks each, with clean consoles. Current screenshots and
+source hashes are recorded in `test-results/characters/{dev,built}/browser.json`.

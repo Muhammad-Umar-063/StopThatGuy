@@ -4,9 +4,10 @@ const anchor=(parent,position)=>({parent,position});
 const clearance=(radiusM,heightM)=>({source:'WORLD_LAYOUT_LIMITS.spawnFootprint',radiusM,heightM,scope:'unoccupied parked vehicle only; not a moving collider or rider envelope'});
 export const definitions={
  bicycle:{id:'vehicle.bicycle',label:'Arco city bicycle',clearance:clearance(.9,1.4),
-  pivots:{'pivot.steering':{parent:null,position:[0,.32,.54]},'pivot.wheel.front':{parent:'pivot.steering',position:[0,0,0]},'pivot.wheel.rear':{parent:null,position:[0,.32,-.54]},'pivot.crank':{parent:null,position:[0,.31,-.1]}},
+  pivots:{'pivot.steering':{parent:null,position:[0,.32,.54]},'pivot.wheel.front':{parent:'pivot.steering',position:[0,0,0]},'pivot.wheel.rear':{parent:null,position:[0,.32,-.54]},'pivot.crank':{parent:null,position:[0,.31,-.1]},'pivot.contact.L':{parent:'pivot.crank',position:[-.14,0,.15]},'pivot.contact.R':{parent:'pivot.crank',position:[.14,0,-.15]}},
+  pedalContacts:['pivot.contact.L','pivot.contact.R'],
   wheels:[{pivot:'pivot.wheel.front',radiusM:.32},{pivot:'pivot.wheel.rear',radiusM:.32}],steering:['pivot.steering'],crank:'pivot.crank',
-  anchors:{'seat.rider':anchor(null,[0,.906,-.19]),'hand.rider.L':anchor('pivot.steering',[-.28,.75,-.19]),'hand.rider.R':anchor('pivot.steering',[.28,.75,-.19]),'foot.rider.L':anchor('pivot.crank',[-.14,.025,.15]),'foot.rider.R':anchor('pivot.crank',[.14,.025,-.15])},
+  anchors:{'seat.rider':anchor(null,[0,.906,-.19]),'hand.rider.L':anchor('pivot.steering',[-.28,.75,-.19]),'hand.rider.R':anchor('pivot.steering',[.28,.75,-.19]),'foot.rider.L':anchor('pivot.contact.L',[0,.025,0]),'foot.rider.R':anchor('pivot.contact.R',[0,.025,0])},
   seats:[{id:'rider',role:'rider',seat:'seat.rider',hands:['hand.rider.L','hand.rider.R'],feet:['foot.rider.L','foot.rider.R'],fitLeanRadians:.7}],
  },
  scooter:{id:'vehicle.scooter',label:'Aurora step-through scooter',clearance:clearance(1,1.4),

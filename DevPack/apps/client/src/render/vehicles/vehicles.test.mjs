@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {NullEngine} from '@babylonjs/core/Engines/nullEngine.js';
 import {Scene} from '@babylonjs/core/scene.js';
 import {Ray} from '@babylonjs/core/Culling/ray.js';
-import {Vector3} from '@babylonjs/core/Maths/math.vector.js';
+import {Matrix,Vector3} from '@babylonjs/core/Maths/math.vector.js';
 import {GetEnvironmentBRDFTexture} from '@babylonjs/core/Misc/brdfTextureTools.js';
 import {WORLD_LAYOUT_LIMITS} from '@stopthatguy/test-support';
 import {validateAssetManifest} from '@stopthatguy/test-support/node';
@@ -84,4 +84,23 @@ test('load errors, cancellation at completion, repeated disposal and scene shutd
  const abort=new AbortController();const listener=scene.onNewTransformNodeAddedObservable.add(n=>{if(n.name==='vehicle.bicycle:placement')queueMicrotask(()=>abort.abort());});await assert.rejects(loadVehicle(scene,'bicycle',{signal:abort.signal}),e=>e.code==='cancelled');scene.onNewTransformNodeAddedObservable.remove(listener);await settle();assert.deepEqual(resources(scene),base);
  const early=new AbortController();early.abort();await assert.rejects(loadVehicle(scene,'lift',{signal:early.signal}),e=>e.code==='cancelled');await assert.rejects(loadVehicle(scene,'lift',{quality:'ultra'}),RangeError);await settle();assert.deepEqual(resources(scene),base);
  const v=await loadVehicle(scene,'lift');scene.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.transformNodes.length,0);v.dispose();
+}));
+
+test('bicycle sole frames remain on actual pedal cylinders for a dense full cycle in every transformed LOD',async()=>fixture(async scene=>{
+ const v=await loadVehicle(scene,'bicycle'),p=new Vector3();
+ for(const distance of [4,20,45])for(const [yaw,pitch,roll] of [[0,0,0],[Math.PI/2,.3,-.2],[-1.2,-.3,.2]]){
+  const frame=Matrix.RotationYawPitchRoll(yaw,pitch,roll),up=Vector3.TransformNormal(new Vector3(0,1,0),frame);
+  for(let k=0;k<=64;k++){
+   v.update(0,input({position:{x:2,y:1,z:3},yaw,pitch,roll,pedalAngleRadians:k*Math.PI/32}),distance);
+   for(const side of ['L','R']){
+    v.anchorToRef(`foot.rider.${side}`,p);
+    const node=scene.getTransformNodeByName(`pivot.contact.${side}`);node.computeWorldMatrix(true);
+    const contactUp=Vector3.TransformNormal(new Vector3(0,1,0),node.getWorldMatrix()).normalize();assert.ok(Vector3.Dot(contactUp,up)>.999999,'sole frame must never invert');
+    const fromAxle=p.subtract(node.absolutePosition);close(Vector3.Dot(fromAxle,up),.025,1e-6);close(fromAxle.length(),.025,1e-6);
+    const ray=new Ray(p.add(up.scale(.005)),up.negate(),.02),mesh=scene.getMeshByName(`bicycle:crank:LOD${v.inspect().lod}`),hit=ray.intersectsMesh(mesh,false);
+    assert.ok(hit.hit,`no physical pedal under ${side}/${k}/${distance}`);assert.ok(hit.distance>=.0049&&hit.distance<.01,`sole/support gap or penetration ${hit.distance}`);
+   }
+  }
+ }
+ v.update(0,input(),4);const phase0=v.inspect().anchors;assert.deepEqual(phase0['foot.rider.L'].map(n=>Math.round(n*1000)),[-140,335,50]);assert.deepEqual(phase0['foot.rider.R'].map(n=>Math.round(n*1000)),[140,335,-250]);v.dispose();
 }));
