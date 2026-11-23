@@ -345,3 +345,13 @@ wiring. Final cross-task assembly is sequential after reviewed integration. No
 automatic future Git writes, new dependencies/physics or protocol change approved.
 Interactive local launchers pair client/server ports 2621–2624 without persistent
 client env overrides, preserving fixed 2620 chase acceptance. User pushes main.
+
+### 23 November 2026 — Batch 5 local integration authorized
+
+User requests committing and merging current work locally, then preparing the next
+task environment; user pushes GitHub. All four chats verified idle. Root takes
+exclusive serial integration ownership of T021–T024 implementation, app/scene
+assembly, shared smoke diagnostics/fixes, tests and canonical tracking. Preserve
+worker changes and prior failures. Feature commits are checkpoints, not acceptance;
+combine on an integration branch and advance main only after required checks and
+independent authority/contract review. Future workers retain manual-only Git.

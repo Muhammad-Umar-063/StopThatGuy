@@ -1043,13 +1043,13 @@
       "id": "T021",
       "title": "Authoritative vehicles, borrowing and lift",
       "lane": "A",
-      "status": "ready",
+      "status": "in_review",
       "depends_on": [
         "T020"
       ],
-      "owner": "Chat A (Codex; prepared, not launched)",
+      "owner": "Chat A (Codex; verified T021 launch)",
       "branch": "task/T021-vehicles",
-      "base_commit": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+      "base_commit": "931c3165d146c9fd61a17170d4e49e4a3516a1ee",
       "write_paths": [
         "packages/simulation/src/vehicles/",
         "packages/simulation/src/interactions/",
@@ -1065,33 +1065,115 @@
         "apps/server/src/rooms/test/vehicles.test.mjs",
         "tests/batch5-vehicles.test.ts",
         "tests/integration/batch5/vehicles/",
-        "coordination/handoffs/T021.md"
+        "coordination/handoffs/T021.md",
+        "packages/shared/src/world.ts",
+        "packages/shared/src/versions.ts",
+        "packages/world/src/lisbon-city.ts",
+        "packages/world/test/city.test.ts",
+        "packages/world/CITY_LAYOUT.md",
+        "tests/city-world.test.ts",
+        "tests/integration/chase/browser.mjs",
+        "packages/test-support/src/validation/world.ts"
       ],
       "integration_commit": null,
       "evidence": [
-        "2026-11-23 root prepared isolated worktree from accepted T020, installed locked dependencies offline, verified npm ls/workspace links/esbuild, matching local port launchers and nonoverlapping leases. Feature not started; read canonical BATCH_5 setup and prompt."
+        "2026-11-23 root prepared isolated worktree from accepted T020, installed locked dependencies offline, verified npm ls/workspace links/esbuild, matching local port launchers and nonoverlapping leases. Feature not started; read canonical BATCH_5 setup and prompt.",
+        "2026-11-23 D verified fresh T021 user launcher in actual local thread 01a1e9fa-a445-7d90-8f1d-1c33e5e389e5, assigned root/branch/HEAD931c3165 and accepted T020 ancestry; exact pregranted paths match plan. Worker started: in_progress. Checkout still clean at registration.",
+        "2026-11-23 D recorded REQ-002 approved_with_conditions after independent review; supersedes REQ-001 schema claim. Exact additional world/validator/version/assertion leases recorded in board/plan/ACTIVE_WORK and batch5/T021/decisions/REQ-002.json. Schema2 with explicit legacy1-without-marker policy, city-2/provisional-5, protocol2 unchanged; private parked geometry refinement reviewed. Implementation approval only, no integration.",
+        "2026-11-23 worker progress report (not independently rerun): approved REQ-002 implemented;20 focused simulation/schema tests and3 genuine independent3-SDK room tests passed. npm run check running under browser lock; dev/built authored-city keyboard browser evidence pending. Exact runner commands queued in BATCH_5_INTERFACES for D registration after executed evidence and reviewed integration; no acceptance/status change.",
+        "2026-11-23 D inspected final handoff/mailbox and saved check/browser artifacts:472/472 tests,0 fail/skip, typecheck/build/validate/smoke6frames/s>=5 PASS; compiled real3-SDK room3/3 PASS; normal authored-city keyboard dev/built3/3 each, no errors, screenshot inspected. Focused29/29 and source room3/3 reported by A; independent review closure reported after four regression fixes. D verified24 changed files within exclusive grants, unchanged HEAD931c3165, no staging, diff check and versions/chase assertion restrictions. Status in_review awaiting user review/manual commit/integration; integration_commit remains null. No combined riding/prediction/touch or physical-device claim."
       ],
       "blocker": null,
       "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
-      "chat_id": null,
-      "host": null,
+      "chat_id": "01a1e9fa-a445-7d90-8f1d-1c33e5e389e5",
+      "host": "local",
       "reservation_verified": {
         "date": "2026-11-23",
         "code_baseline": "512a520e8ae33bbce4f3afd8244742b788d3833f",
-        "clean_at_setup": true
-      }
+        "clean_at_setup": true,
+        "head": "931c3165d146c9fd61a17170d4e49e4a3516a1ee",
+        "clean_at_registration": true,
+        "clean_at_launch": true
+      },
+      "leases": [
+        {
+          "path": "packages/shared/src/world.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
+          "owner": "Chat A/T021",
+          "request_id": "T021-REQ-002",
+          "status": "granted",
+          "scope": "Optional borrowSource marker and explicit schema1/schema2 compatibility documentation only."
+        },
+        {
+          "path": "packages/shared/src/versions.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
+          "owner": "Chat A/T021",
+          "request_id": "T021-REQ-002",
+          "status": "granted",
+          "scope": "WORLD_SCHEMA_VERSION=2 and its comment only; PROTOCOL_VERSION remains2."
+        },
+        {
+          "path": "packages/world/src/lisbon-city.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
+          "owner": "Chat A/T021",
+          "request_id": "T021-REQ-002",
+          "status": "granted",
+          "scope": "Explicit consentingAdultNpc marker for the existing borrowable scooter and lisbon-city-2 content version; preserve existing routes/spawns."
+        },
+        {
+          "path": "packages/world/test/city.test.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
+          "owner": "Chat A/T021",
+          "request_id": "T021-REQ-002",
+          "status": "granted",
+          "scope": "Approved city/schema version and explicit borrow-source expectations."
+        },
+        {
+          "path": "packages/world/CITY_LAYOUT.md",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
+          "owner": "Chat A/T021",
+          "request_id": "T021-REQ-002",
+          "status": "granted",
+          "scope": "Document city-2 and explicit borrow-source semantics; do not claim NPC visuals."
+        },
+        {
+          "path": "tests/city-world.test.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
+          "owner": "Chat A/T021",
+          "request_id": "T021-REQ-002",
+          "status": "granted",
+          "scope": "Approved city/schema version and explicit borrow-source expectations."
+        },
+        {
+          "path": "tests/integration/chase/browser.mjs",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
+          "owner": "Chat A/T021",
+          "request_id": "T021-REQ-002",
+          "status": "granted",
+          "scope": "World-version assertion only: lisbon-city-1 to lisbon-city-2; preserve endpoints, thresholds and other assertions."
+        },
+        {
+          "path": "packages/test-support/src/validation/world.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
+          "owner": "Chat A/T021",
+          "request_id": "T021-REQ-002",
+          "status": "granted",
+          "scope": "Accept explicit legacy schema1 without marker and schema2 optional valid marker; reject invalid schema/marker/access combinations."
+        }
+      ],
+      "handoff": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack/coordination/handoffs/T021.md"
     },
     {
       "id": "T022",
       "title": "Prediction, reconciliation and interpolation",
       "lane": "B",
-      "status": "ready",
+      "status": "blocked",
       "depends_on": [
         "T020"
       ],
-      "owner": "Chat B (Codex; prepared, not launched)",
+      "owner": "Chat B (Codex; verified T022 launch)",
       "branch": "task/T022-prediction",
-      "base_commit": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+      "base_commit": "931c3165d146c9fd61a17170d4e49e4a3516a1ee",
       "write_paths": [
         "apps/client/src/presentation/",
         "apps/client/src/network/adapter.ts",
@@ -1113,31 +1195,41 @@
       ],
       "integration_commit": null,
       "evidence": [
-        "2026-11-23 root prepared isolated worktree from accepted T020, installed locked dependencies offline, verified npm ls/workspace links/esbuild, matching local port launchers and nonoverlapping leases. Feature not started; read canonical BATCH_5 setup and prompt."
+        "2026-11-23 root prepared isolated worktree from accepted T020, installed locked dependencies offline, verified npm ls/workspace links/esbuild, matching local port launchers and nonoverlapping leases. Feature not started; read canonical BATCH_5 setup and prompt.",
+        "2026-11-23 D verified fresh T022 user launcher in actual local thread 01a1ea37-4368-7100-8cd9-6ad2f299df5d, assigned root/branch/HEAD931c3165 and accepted T020 ancestry; exact pregranted paths match plan. Worker started: in_progress. Owned presentation/test files now untracked after verified clean launch; preserved.",
+        "2026-11-23 D recorded T022 REQ-001 approved_with_conditions after independent compatibility review. Optional bounded predictionv1/protocol2; exact post-step sampled-sequence first-applied tick, refreshed effective held, separate action ACKs, bounded speculative replay/reset/collision-safe presentation. Existing pregrants only; full conditions in batch5/T022/decisions/REQ-001.json. No integration approval.",
+        "2026-11-23 D recorded immutable REQ-001-ADDENDUM-001 final review conditions: valid appliedTick/ACK, malformed versus unsupported version handling, maximum legacy-decoder envelope, dependency layering, and T021 exclusive schema migration. No new leases or integration.",
+        "2026-11-23 worker progress report: approved checkpoint/replay in owned paths, typecheck and24 focused prediction/cue regressions pass, maximum legacy-decoder envelope exercised. Independent review fixes for lane memory, route-end extrapolation, same-tick departures and overflow fences ongoing; locked npm run check running. Real-server two-session lab reported; normal bootstrap presentation disabled pending integration. No scope or status change; D has not rerun these checks.",
+        "2026-11-23 D inspected T022 test-results/prediction/check.log:466 tests/pass,0 failures/skips; typecheck/build/validation pass; Chrome154.0.8037.92 SwiftShader renderer/status start, then smoke2frames/s<5 FAIL. Same symptom as T024; T021 saved check passes6 with same Chrome/version, so machine/baseline attribution is unproven. T022 remains in_progress while own browser/regression/review work continues. No threshold/bootstrap change or new lease.",
+        "2026-11-23 final handoff BLOCKED. D inspected check-final.log:470/470 pass,0 fail/skip; typecheck/build/validate pass, smoke2<5 fails again; original466-test failure retained. Focused22/22 and real-server lab dev/built7/7 each, no browser errors; existing client and quick chase dev/built logs pass. D matched25 evidence source SHA256 fingerprints, inspected diagnostic screenshot, checked35 changed/new files within grants, restricted workspace dependency/export diffs and whitespace; nothing staged, HEAD931c3165 unchanged. Independent review closure reported. No full capture/practice rerun or combined/physical-device claim. All leases retained, integration_commit null. API and exact deferred browser commands in BATCH_5_INTERFACES and T022 presentation README."
       ],
-      "blocker": null,
+      "blocker": "Final required npm run check smoke repeats2frames in1s below unchanged minimum5; cause unresolved. Final470/470 tests, typecheck/build/validation and owned dev/built prediction/client/quick-chase browser checks pass. Not in_review; normal app/city integration remains deferred.",
       "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T022/DevPack",
-      "chat_id": null,
-      "host": null,
+      "chat_id": "01a1ea37-4368-7100-8cd9-6ad2f299df5d",
+      "host": "local",
       "reservation_verified": {
         "date": "2026-11-23",
         "code_baseline": "512a520e8ae33bbce4f3afd8244742b788d3833f",
-        "clean_at_setup": true
-      }
+        "clean_at_setup": true,
+        "head": "931c3165d146c9fd61a17170d4e49e4a3516a1ee",
+        "clean_at_registration": false,
+        "clean_at_launch": true
+      },
+      "handoff": "/home/umar/Downloads/StopThatGuy/.worktrees/T022/DevPack/coordination/handoffs/T022.md"
     },
     {
       "id": "T023",
       "title": "Vehicle riding and interaction animation",
       "lane": "C",
-      "status": "ready",
+      "status": "in_review",
       "depends_on": [
         "T015",
         "T019",
         "T020"
       ],
-      "owner": "Chat C (Codex; prepared, not launched)",
+      "owner": "Chat C (Codex; verified T023 launch)",
       "branch": "task/T023-riding-animation",
-      "base_commit": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+      "base_commit": "931c3165d146c9fd61a17170d4e49e4a3516a1ee",
       "write_paths": [
         "apps/client/src/render/animation/",
         "apps/client/src/render/characters/animation.ts",
@@ -1150,34 +1242,135 @@
         "assets/manifest-characters.json",
         "tests/batch5-riding.test.ts",
         "tests/integration/batch5/riding/",
-        "coordination/handoffs/T023.md"
+        "coordination/handoffs/T023.md",
+        "assets-source/vehicles/definition.mjs",
+        "apps/client/src/render/vehicles/vehicle.ts",
+        "apps/client/src/render/vehicles/definitions.ts",
+        "apps/client/src/render/vehicles/vehicles.test.mjs",
+        "assets-source/vehicles/export-report.json",
+        "apps/client/public/assets/vehicles/bicycle.glb",
+        "apps/client/src/render/vehicles/definitions.generated.json",
+        "assets/manifest-vehicles.json",
+        "apps/client/public/assets/vehicles/scooter.glb",
+        "apps/client/public/assets/vehicles/lift.glb"
       ],
       "integration_commit": null,
       "evidence": [
-        "2026-11-23 root prepared isolated worktree from accepted T020, installed locked dependencies offline, verified npm ls/workspace links/esbuild, matching local port launchers and nonoverlapping leases. Feature not started; read canonical BATCH_5 setup and prompt."
+        "2026-11-23 root prepared isolated worktree from accepted T020, installed locked dependencies offline, verified npm ls/workspace links/esbuild, matching local port launchers and nonoverlapping leases. Feature not started; read canonical BATCH_5 setup and prompt.",
+        "2026-11-23 D verified fresh direct T023 user launcher in local thread 01a1e9fc-6fb5-7000-9099-74cf86ed3055; independently verified assigned root/branch, clean HEAD931c3165, and accepted T015/T019/T020 ancestry in MAIN and T023. Existing exclusive paths preserved; worker started in_progress. Rendering-only supplied-state riding/interaction API and labeled fixtures; combined assembly remains deferred. No new shared lease requested.",
+        "2026-11-23 D recorded T023-PEDAL-001 approved_with_conditions after independent accepted-baseline integration review and narrowed source inspection. Eight contact-pivot/runtime/derived/test paths plus two byte-identical scooter/lift exporter-output leases are exclusive in T023. model.mjs excluded: cylindrical support geometry unchanged; fix only rotating sole contact via counterrotated axle pivots. No wire/gameplay/catalog/dependency changes or integration approval.",
+        "2026-11-23 C published provisional RiderAnimation/loadRidingCharacter/cadence API and exact dev/built riding browser commands. Worker reports4 focused tests passing; dense real-skin/support and browser gates still ongoing, lock busy handled with independent work. D independently verified scooter/lift GLB SHA256 equal T023-PEDAL-001 protected baseline and API/runner/root-test paths exist. No acceptance promotion, code copying or extra lease; API and future test:riding:browser registration queued in BATCH_5_INTERFACES.",
+        "2026-11-23 D inspected T023 riding/check/check.log:455/455 pass,0 fail/skip, typecheck/build/validation and health/renderer startup pass; smoke2<5 fails in same Chrome154 SwiftShader. C reports dev42views/9checks, delayed-HTTP cancellation/startup-shutdown5checks,1440 CPUskin poses max palm/sole gap3.484mm and full-cycle support pass; these additional artifacts not yet verified by D. Reviewer fixes reported closed; built browser and one final unchanged check ongoing. Status stays in_progress. D requested read-only shared smoke/startup diagnostic review; no competing Chrome or test changes.",
+        "2026-11-23 D verified final unchanged check-retry.log455/455,0fail/skip, typecheck/build/validation and existing smoke pass9 callbacks against minimum5; initial2<5 failure retained. Verified dev42views/9checks, final dev lifecycle5checks, built42views/11checks, character dev/built7views/18checks, clean errors and current runtime fingerprints. Inspected seated/slope screenshots;29 changed/new files within grants, no staging, HEAD931c3165 unchanged; scooter/lift hashes match protected baselines, model.mjs excluded, diff check passes. Dense CPUskin/support and independent lifecycle review results documented by C. Mark in_review awaiting user review/manual integration; null integration, all leases held. Fixture-only, abbreviated transfers/live assembly/physical-device limitations retained; smoke timing variation unresolved, no FPS performance acceptance claim."
       ],
       "blocker": null,
       "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
-      "chat_id": null,
-      "host": null,
+      "chat_id": "01a1e9fc-6fb5-7000-9099-74cf86ed3055",
+      "host": "local",
       "reservation_verified": {
         "date": "2026-11-23",
         "code_baseline": "512a520e8ae33bbce4f3afd8244742b788d3833f",
-        "clean_at_setup": true
-      }
+        "clean_at_setup": true,
+        "head": "931c3165d146c9fd61a17170d4e49e4a3516a1ee",
+        "clean_at_registration": true,
+        "clean_at_launch": true
+      },
+      "leases": [
+        {
+          "path": "assets-source/vehicles/definition.mjs",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Bicycle-only independent contact pivots at pedal axle centers, parented under crank; counterrotation metadata and +25mm local sole anchors. Preserve phase0 contact positions and all stable names."
+        },
+        {
+          "path": "apps/client/src/render/vehicles/vehicle.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Metadata-driven contact-pivot counterrotation matching absolute crank phase; preserve public visual API, cleanup and other vehicle behavior."
+        },
+        {
+          "path": "apps/client/src/render/vehicles/definitions.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Type rendering-only contact-pivot metadata; preserve VehiclePresentation and anchorToRef APIs and non-bicycle behavior."
+        },
+        {
+          "path": "apps/client/src/render/vehicles/vehicles.test.mjs",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Full-cycle actual contact-support/orientation regression, stable phase0/LOD/transformed pose and lifecycle checks; preserve prior assertions."
+        },
+        {
+          "path": "assets-source/vehicles/export-report.json",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Regenerate source hashes and exact bicycle node/runtime metadata; preserve other vehicle records."
+        },
+        {
+          "path": "apps/client/public/assets/vehicles/bicycle.glb",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Reproducible node-hierarchy/contact-anchor correction only; cylinder geometry/silhouette/materials/mesh count unchanged."
+        },
+        {
+          "path": "apps/client/src/render/vehicles/definitions.generated.json",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Regenerate exact authored bicycle contact-pivot metadata; non-bicycle definitions unchanged."
+        },
+        {
+          "path": "assets/manifest-vehicles.json",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Reproducible bicycle derived metadata/byte size only; preserve IDs, provenance, licenses and unrelated records."
+        },
+        {
+          "path": "apps/client/public/assets/vehicles/scooter.glb",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Byte-identical regeneration only: existing exporter unconditionally writes this output; no content change permitted."
+        },
+        {
+          "path": "apps/client/public/assets/vehicles/lift.glb",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+          "owner": "Chat C/T023",
+          "request_id": "T023-PEDAL-001",
+          "status": "granted",
+          "scope": "Byte-identical regeneration only: existing exporter unconditionally writes this output; no content change permitted."
+        }
+      ],
+      "handoff": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack/coordination/handoffs/T023.md"
     },
     {
       "id": "T024",
       "title": "Android touch controls",
       "lane": "D",
-      "status": "ready",
+      "status": "blocked",
       "depends_on": [
         "T018",
         "T020"
       ],
-      "owner": "Chat D (Codex; prepared, not launched)",
+      "owner": "Chat D (Codex; T024 implementer and sole batch5 coordinator)",
       "branch": "task/T024-touch-controls",
-      "base_commit": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+      "base_commit": "931c3165d146c9fd61a17170d4e49e4a3516a1ee",
       "write_paths": [
         "apps/client/src/input/touch/",
         "apps/client/src/input/composite/",
@@ -1195,17 +1388,43 @@
       ],
       "integration_commit": null,
       "evidence": [
-        "2026-11-23 root prepared isolated worktree from accepted T020, installed locked dependencies offline, verified npm ls/workspace links/esbuild, matching local port launchers and nonoverlapping leases. Feature not started; read canonical BATCH_5 setup and prompt."
+        "2026-11-23 root prepared isolated worktree from accepted T020, installed locked dependencies offline, verified npm ls/workspace links/esbuild, matching local port launchers and nonoverlapping leases. Feature not started; read canonical BATCH_5 setup and prompt.",
+        "2026-11-23 D launch verified via current user prompt/runtime thread identity. Main and four task HEADs/branches/clean status and accepted T020 ancestry verified at 931c3165. A/B/C latest actual turns still prior batch; keep ready/unregistered until launch. Touch implementation starts against accepted T020; combined prediction/rider wiring awaits reviewed integration.",
+        "2026-11-23 T024 touch/composite feature implemented uncommitted against accepted T020; independent state-transition review clear after fixes. Five new registered tests execute in453 total. Dev/built trusted-touch10/10 each, keyboard10/10, chase dev/built9/9 each pass with no console errors. Strict premium audit0 findings and diff/ownership checks pass. npm run check fails only smoke; isolated retry2FPS/minimum5 also fails. See T024 worktree coordination/handoffs/T024.md and test-results/touch/. Not in_review or done; cross-task assembly awaits reviewed committed dependencies.",
+        "2026-11-23 design-hook follow-up: removed portrait-guide6px top accent, retaining uniform2px border/radius. No suppression; detector0 findings and focused real-server dev browser3/3 pass, screenshot inspected. CSS-only change after full gates; existing smoke blocker unchanged.",
+        "2026-11-23 independent read-only shared smoke review: ready marker already follows render; current RAF count omits elapsed time and failing assertion drops page/browser diagnostics. No root cause or warm-up change justified. D prepared ignored diagnostic preserving original first-window5-frame verdict, adding timing/render counters/visibility/errors/later windows. One lock attempt returned75 before browser launch; not executed or acceptance evidence. No tracked smoke/app changes.",
+        "2026-11-23 ignored diagnostic executed under batch5 lock after C exited. First original-verdict window5 callbacks over2132.1ms; subsequent4/2830.6ms,2/1133.2ms; after foreground3/1867ms. App/city render counters advance one-for-one; page visible throughout, focus false then true, no errors. Foregrounding did not recover cadence in this sample; later windows did not show steady recovery. Diagnostic-only pass is not mandatory gate or5FPS evidence; no normal check rerun/status promotion. Full ignored artifacts in test-results/touch/smoke-diagnostic/. Cause remains unresolved; shared smoke/app code unchanged."
       ],
-      "blocker": null,
+      "blocker": "Mandatory smoke remains below unchanged minimum5FPS: initial check1FPS, final check2FPS, isolated unchanged retry2FPS. Typecheck/build/453 tests/validate and relevant touch/keyboard/chase browser acceptance pass; rendering performance cause unresolved.",
       "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T024/DevPack",
-      "chat_id": null,
-      "host": null,
+      "chat_id": "01a1ea31-eab3-7e02-a75c-948fa0e4986c",
+      "host": "local",
       "reservation_verified": {
         "date": "2026-11-23",
         "code_baseline": "512a520e8ae33bbce4f3afd8244742b788d3833f",
-        "clean_at_setup": true
-      }
+        "clean_at_setup": true,
+        "head": "931c3165d146c9fd61a17170d4e49e4a3516a1ee",
+        "clean_at_registration": true
+      },
+      "coordination_status": "active",
+      "leases": [
+        {
+          "path": "DESIGN.md",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T024/DevPack",
+          "owner": "Chat D/T024",
+          "request_id": "T024-DESIGN-001",
+          "status": "granted",
+          "scope": "Document touch/composite input and landscape composition using existing tokens; no visual rebrand."
+        },
+        {
+          "path": "apps/client/src/bootstrap/premium-ui.json",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T024/DevPack",
+          "owner": "Chat D/T024",
+          "request_id": "T024-DESIGN-001",
+          "status": "granted",
+          "scope": "Include owned touch UI/input audit scope and actual registered browser commands; preserve existing checks."
+        }
+      ]
     },
     {
       "id": "T025",
@@ -1716,9 +1935,9 @@
     }
   ],
   "browser_gate": {
-    "batch": 4,
-    "wrapper": "/home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch4/run-browser.sh",
+    "batch": 5,
+    "wrapper": "/home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch5/run-browser.sh",
     "policy": "Actual shared flock only; no future priority reservations. Exit 75 means busy; retry after independent work.",
-    "supersedes": "Historical batch-3 browser_schedule; previous queue is inactive."
+    "supersedes": "Historical batch3 schedule and batch4 metadata; batch4/batch5 wrappers use the same running-process browser.lock. No future reservations."
   }
 }

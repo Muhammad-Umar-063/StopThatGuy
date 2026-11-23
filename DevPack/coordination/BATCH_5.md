@@ -4,7 +4,9 @@ Setup verified ready; see BATCH_5_SETUP.
 All four tasks depend on accepted T020. Start D/T024 first for coordination, then
 A/B/C may work in parallel. Each task has its own worktree and dependencies.
 Code baseline: `512a520e8ae33bbce4f3afd8244742b788d3833f`. Main holds newer setup records; read main directly.
-No feature has started. No automatic future commits or GitHub push are authorized.
+D/T024 launched 23 November; touch implementation is complete but blocked on the
+unchanged smoke FPS gate. B/T022 is also blocked on its final smoke check; cause remains
+unresolved. A/T021 and C/T023 are in_review after acceptance. All fresh launches are verified. No automatic future commits or GitHub push are authorized.
 
 | Chat | Task | Branch | Server / Vite |
 |---|---|---|---|
