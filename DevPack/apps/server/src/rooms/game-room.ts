@@ -11,7 +11,8 @@ import { RoomFailure, readCreateOptions, readJoinOptions } from "../validation/r
 import { PlayerInputBuffer } from "../validation/player-input.js";
 import type { RoomDirectory } from "./room-directory.js";
 
-export function createGameRoom(world: WorldData, tuning: GameTuning, directory: RoomDirectory) {
+export function createGameRoom(world: WorldData, tuning: GameTuning, directory: RoomDirectory,
+  seedSource: () => number = () => randomInt(0x1_0000_0000)) {
   const versions = { protocolVersion: PROTOCOL_VERSION, worldVersion: world.worldVersion, configVersion: tuning.configVersion };
 
   return class GameRoom extends Room<{ state: SnapshotState }> {
@@ -112,7 +113,7 @@ export function createGameRoom(world: WorldData, tuning: GameTuning, directory: 
             return this.sendMessage(client, reject(command.type, "wrongPhase"));
           }
           this.match = new MatchSimulation({
-            world, tuning, mode: this.mode, roomCode: this.code, seed: randomInt(0x1_0000_0000),
+            world, tuning, mode: this.mode, roomCode: this.code, seed: seedSource(),
             participants: [...this.players.values()].map((p) => ({ playerId: p.id, nickname: p.nickname, joinOrder: p.joinOrder })),
           });
           void this.lock();

@@ -6,13 +6,13 @@ import { RoomDirectory } from "./room-directory.js";
 import { readRoomRequest } from "../validation/room-request.js";
 
 /** Compose once per server, with trusted versioned world data. No fixtures in production. */
-export function createRoomLifecycle(options: { world: WorldData; tuning?: GameTuning }) {
+export function createRoomLifecycle(options: { world: WorldData; tuning?: GameTuning; seedSource?: () => number }) {
   // Capture immutable server configuration; callers cannot change versions/rules after registration.
   const world = structuredClone(options.world);
   const tuning = structuredClone(options.tuning ?? DEFAULT_TUNING);
   const versions = { protocolVersion: PROTOCOL_VERSION, worldVersion: world.worldVersion, configVersion: tuning.configVersion };
   const directory = new RoomDirectory();
-  const GameRoom = createGameRoom(world, tuning, directory);
+  const GameRoom = createGameRoom(world, tuning, directory, options.seedSource);
   const roomName = "chase";
 
   const endpoints = {

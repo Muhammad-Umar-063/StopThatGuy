@@ -1,5 +1,5 @@
 import { DEFAULT_TUNING, QUALITY_PRESETS, parseCreateRoomOptions, parseJoinRoomOptions, parseNickname,
-  type AuthoritativeSnapshot, type ClientConnectionState, type EdgeAction, type GameEvent, type GameTuning, type HeldControls,
+  type ServerSnapshot, type ClientConnectionState, type EdgeAction, type GameEvent, type GameTuning, type HeldControls,
   type RoomErrorCode, type SettingsView, type UiAdapter, type UiIntent, type UiMessage, type UiViewModel, type VersionInfo,
 } from '@stopthatguy/shared';
 import { decodeMessage, decodeSnapshot, NetworkFailure } from './decode.js';
@@ -21,7 +21,7 @@ export function createNetworkAdapter(options: NetworkAdapterOptions) {
   if (versions.configVersion !== tuning.configVersion) throw new Error('UI tuning must match the expected config version');
   let state: ClientConnectionState = 'idle';
   let error: RoomErrorCode | null = null;
-  let snapshot: AuthoritativeSnapshot | null = null;
+  let snapshot: ServerSnapshot | null = null;
   let session: NetworkSession | undefined;
   let input = new ClientInputQueue();
   let settings: SettingsView = { quality: 'auto', muted: false, volume: 1, reducedEffects: false };
@@ -33,7 +33,11 @@ export function createNetworkAdapter(options: NetworkAdapterOptions) {
   let initialStateTimer: ReturnType<typeof setTimeout> | undefined;
   const subscribers = new Set<(view: UiViewModel) => void>();
   const eventSubscribers = new Set<(event: GameEvent) => void>();
-  const view = () => createView(snapshot, session?.id ?? null, state, error, settings, messages, tuning);
+  const view = () => {
+    const cue = snapshot?.chaseCues?.find(c => c.playerId === session?.id);
+    return createView(snapshot, session?.id ?? null, state, error, settings, messages, tuning,
+      snapshot && cue ? { snapshot, ...cue } : null);
+  };
   const publish = () => { if (!disposed) for (const listener of [...subscribers]) listener(view()); };
   const notice = (text: string) => { messages = [...messages.slice(-15), { id: `network-${++messageId}`, kind: 'warning', text }]; };
   const detach = () => { clearTimeout(initialStateTimer); clearInterval(pump); pump = undefined; for (const stop of unbind.splice(0)) stop(); input.clear(); };
@@ -64,6 +68,10 @@ export function createNetworkAdapter(options: NetworkAdapterOptions) {
     try {
       const message = decodeMessage(raw);
       if (message.type === 'commandRejected') {
+        // An in-flight input can reach the server after chase ends, before its
+        // next state patch reaches us. It is discarded, never acknowledged; this
+        // expected phase race is not a failed lobby/rematch request.
+        if (message.commandType === 'input' && message.code === 'wrongPhase') { input.clear(); return; }
         error = message.code === 'versionMismatch' ? 'versionMismatch' : 'invalidRequest';
         notice(`Server rejected ${message.commandType ?? 'the command'}: ${message.code}. No operation was acknowledged.`);
         if (message.commandType === 'input' || message.commandType === null) input.clear();

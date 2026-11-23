@@ -1,8 +1,8 @@
 import {
-  advanceFixedStepClock, collectRobberDiagnostics, createFixedStepClock, createSimulation, forfeitPlayer, getFixedDeltaMs,
+  advanceFixedStepClock, collectRobberDiagnostics, createFixedStepClock, createSimulation, forfeitPlayer, getFixedDeltaMs, segmentEntersVolume,
   type RobberDiagnostic, type SimulationState,
 } from "@stopthatguy/simulation";
-import type { PlayerId, SimulationSetup, ValidatedPlayerInput } from "@stopthatguy/shared";
+import type { PlayerId, ServerSnapshot, SimulationSetup, ValidatedPlayerInput } from "@stopthatguy/shared";
 
 /** Only the room measures wall time. Both normal and practice use this same simulation. */
 export class MatchSimulation {
@@ -11,7 +11,7 @@ export class MatchSimulation {
   private readonly state: SimulationState;
   private readonly deltaMs: number;
 
-  constructor(setup: SimulationSetup,
+  constructor(private readonly setup: SimulationSetup,
     private readonly reportDiagnostic: (diagnostic: RobberDiagnostic) => void = diagnostic => console.warn("[robber]", diagnostic)) {
     this.state = this.simulation.createInitialState(setup);
     this.deltaMs = getFixedDeltaMs(setup.tuning);
@@ -29,7 +29,20 @@ export class MatchSimulation {
 
   forfeit(playerId: PlayerId): void { forfeitPlayer(this.state, playerId); }
 
-  snapshot() { return this.simulation.readSerializableState(this.state); }
+  snapshot(): ServerSnapshot {
+    const snapshot = this.simulation.readSerializableState(this.state);
+    // Synchronous queries: no advancement can interleave with this snapshot.
+    const chaseCues = snapshot.match.phase === 'chase' ? snapshot.players
+      .filter(p => p.connection === 'connected' && p.participation === 'active')
+      .map(p => {
+        const height = this.setup.tuning.movement.bodyHeightM / 2;
+        const from = { ...p.pose.position, y: p.pose.position.y + height };
+        const to = snapshot.robber && { ...snapshot.robber.pose.position, y: snapshot.robber.pose.position.y + height };
+        return { playerId: p.id, legalActions: this.simulation.queryLegalActions(this.state, p.id),
+          robberVisible: !!to && !this.setup.world.colliders.some(c => segmentEntersVolume(from, to, c) !== null) };
+      }) : [];
+    return { ...snapshot, chaseCues };
+  }
   events() { return this.simulation.collectEvents(this.state); }
 
   private drainDiagnostics(): void {

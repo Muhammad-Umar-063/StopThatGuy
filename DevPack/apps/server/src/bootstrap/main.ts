@@ -1,13 +1,13 @@
 import { createEndpoint, createRouter, defineServer } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { CONFIG_VERSION, PROTOCOL_VERSION } from "@stopthatguy/shared";
-import { FIRST_STREET_WORLD } from "@stopthatguy/world";
+import { LISBON_CITY_WORLD } from "@stopthatguy/world";
 import { createRoomLifecycle } from "../rooms/index.js";
 import { readServerConfig } from "./config.js";
 
 const config = readServerConfig(process.env);
 
-const lifecycle = createRoomLifecycle({ world: FIRST_STREET_WORLD });
+const lifecycle = createRoomLifecycle({ world: LISBON_CITY_WORLD });
 const server = defineServer({
   transport: new WebSocketTransport(),
   greet: false,
@@ -15,7 +15,7 @@ const server = defineServer({
   routes: createRouter({
     ...lifecycle.endpoints,
     health: createEndpoint("/health", { method: "GET" }, async (ctx) =>
-      ctx.json({ status: "ok", protocolVersion: PROTOCOL_VERSION, configVersion: CONFIG_VERSION, worldVersion: FIRST_STREET_WORLD.worldVersion }),
+      ctx.json({ status: "ok", protocolVersion: PROTOCOL_VERSION, configVersion: CONFIG_VERSION, worldVersion: LISBON_CITY_WORLD.worldVersion }),
     ),
   }),
 });
