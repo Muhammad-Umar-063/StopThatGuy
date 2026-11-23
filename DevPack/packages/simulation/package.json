@@ -15,6 +15,16 @@
       "stopthatguy-source": "./src/movement/index.ts",
       "types": "./dist/movement/index.d.ts",
       "default": "./dist/movement/index.js"
+    },
+    "./prediction": {
+      "stopthatguy-source": "./src/prediction/index.ts",
+      "types": "./dist/prediction/index.d.ts",
+      "default": "./dist/prediction/index.js"
+    },
+    "./prediction/server": {
+      "stopthatguy-source": "./src/prediction/server.ts",
+      "types": "./dist/prediction/server.d.ts",
+      "default": "./dist/prediction/server.js"
     }
   },
   "files": [

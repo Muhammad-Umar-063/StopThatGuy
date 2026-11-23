@@ -1,3 +1,4 @@
+import { PredictionCheckpointReader } from '@stopthatguy/simulation/prediction/server';
 import {
   advanceFixedStepClock, collectRobberDiagnostics, createFixedStepClock, createSimulation, forfeitPlayer, getFixedDeltaMs, segmentEntersVolume,
   type RobberDiagnostic, type SimulationState,
@@ -7,6 +8,7 @@ import type { PlayerId, ServerSnapshot, SimulationSetup, ValidatedPlayerInput } 
 /** Only the room measures wall time. Both normal and practice use this same simulation. */
 export class MatchSimulation {
   private readonly simulation = createSimulation();
+  private readonly prediction = new PredictionCheckpointReader();
   private readonly clock = createFixedStepClock();
   private readonly state: SimulationState;
   private readonly deltaMs: number;
@@ -21,7 +23,9 @@ export class MatchSimulation {
   advance(elapsedMs: number, readInputs: () => readonly ValidatedPlayerInput[] = () => []): number {
     const { steps, droppedMs } = advanceFixedStepClock(this.clock, elapsedMs, this.deltaMs);
     for (let i = 0; i < steps; i++) {
-      this.simulation.step(this.state, readInputs(), this.deltaMs);
+      const inputs = readInputs();
+      this.simulation.step(this.state, inputs, this.deltaMs);
+      this.prediction.observe(this.state, inputs);
       this.drainDiagnostics();
     }
     return droppedMs;
@@ -41,7 +45,8 @@ export class MatchSimulation {
         return { playerId: p.id, legalActions: this.simulation.queryLegalActions(this.state, p.id),
           robberVisible: !!to && !this.setup.world.colliders.some(c => segmentEntersVolume(from, to, c) !== null) };
       }) : [];
-    return { ...snapshot, chaseCues };
+    const prediction = this.prediction.read(this.state);
+    return { ...snapshot, chaseCues, ...(prediction.players.length ? { prediction } : {}) };
   }
   events() { return this.simulation.collectEvents(this.state); }
 

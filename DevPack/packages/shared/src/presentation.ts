@@ -1,3 +1,4 @@
+import type { PredictionCheckpointSet } from './prediction.js';
 import type { AuthoritativeSnapshot } from './entities.js';
 import type { PlayerId } from './ids.js';
 import type { LegalActions } from './simulation.js';
@@ -17,4 +18,6 @@ export interface ServerChaseCue {
  */
 export interface ServerSnapshot extends AuthoritativeSnapshot {
   chaseCues?: ServerChaseCue[];
+  /** Optional versioned, bounded, same-tick grounded movement checkpoints (T022). */
+  prediction?: PredictionCheckpointSet;
 }

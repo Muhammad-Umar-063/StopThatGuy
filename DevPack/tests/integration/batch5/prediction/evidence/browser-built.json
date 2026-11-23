@@ -1,0 +1,47 @@
+{
+  "mode": "built",
+  "dataSource": "real city/server; two independent SDK sessions; keyboard local intents and scripted remote intents; temporary diagnostic geometry",
+  "ok": true,
+  "checks": [
+    {
+      "name": "keyboard starts two independent real clients with unchanged countdown/intro/city rules",
+      "details": true
+    },
+    {
+      "name": "100ms RTT + ordered jitter: authoritative movement, local prediction, remote interpolation and automatic camera",
+      "details": {
+        "predictedFrames": 80,
+        "maxSteps": 5,
+        "source": "predicted",
+        "remote": "interpolated"
+      }
+    },
+    {
+      "name": "200ms RTT + ordered jitter: authoritative movement, local prediction, remote interpolation and automatic camera",
+      "details": {
+        "predictedFrames": 144,
+        "maxSteps": 7,
+        "source": "predicted",
+        "remote": "interpolated"
+      }
+    },
+    {
+      "name": "Escape and text-focus release intent/prediction; native editing arrows remain available",
+      "details": true
+    },
+    {
+      "name": "stall holds bounded presentation, clears anchors and resumes authoritative delivery; reduced motion enabled",
+      "details": true
+    },
+    {
+      "name": "leave and fresh admission clear histories without duplicating renderer resources (rematch transitions separately fixture-tested)",
+      "details": true
+    },
+    {
+      "name": "teardown releases both sessions, queue timers, listeners, camera, meshes and render loop",
+      "details": true
+    }
+  ],
+  "errors": [],
+  "browser": "Chrome/154.0.8037.92"
+}
