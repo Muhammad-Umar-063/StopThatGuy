@@ -3,6 +3,9 @@ import { CONFIG_VERSION, PROTOCOL_VERSION, type UiViewModel } from '@stopthatguy
 import { LISBON_CITY_WORLD } from '@stopthatguy/world';
 import { createNetworkAdapter } from '../network/adapter.js';
 import { attachKeyboardInput, createActionIdSequence } from '../input/keyboard/index.js';
+import { attachTouchInput } from '../input/touch/index.js';
+import { combineInputSamples } from '../input/composite/index.js';
+import { availableTouchControls, mountTouchControls } from '../ui/touch/controls.js';
 import { mountLobby } from '../ui/lobby/index.js';
 import { mountChaseHud } from '../ui/hud/hud.js';
 import { attachMenuNavigation } from '../ui/menu/navigation.js';
@@ -17,6 +20,11 @@ export function startChaseApp() {
   const menu=find<HTMLDialogElement>('chase-menu'), result=find<HTMLDialogElement>('chase-result');
   const menuButton=find<HTMLButtonElement>('open-menu'), resume=find<HTMLButtonElement>('resume');
   const rematch=find<HTMLButtonElement>('rematch'), status=find('status');
+  const touchRoot=find('touch-controls'), rotateGuide=find('rotate-guide');
+  const touchUi=mountTouchControls(touchRoot);
+  const coarse=window.matchMedia('(any-pointer: coarse)'), portrait=window.matchMedia('(orientation: portrait)');
+  const hasTouch=()=>navigator.maxTouchPoints>0||coarse.matches;
+  document.documentElement.dataset.touch=String(hasTouch());
   const endpoint=import.meta.env.VITE_SERVER_URL || `${location.protocol}//${location.hostname}:2620`;
   const adapter=createNetworkAdapter({endpoint,versions:{protocolVersion:PROTOCOL_VERSION,configVersion:CONFIG_VERSION,worldVersion:LISBON_CITY_WORLD.worldVersion}});
   canvas.hidden=false;
@@ -27,16 +35,31 @@ export function startChaseApp() {
   let city:CityScene|undefined,pending:AbortController|undefined,disposed=false,assetState='loading',assetError:string|null=null;
   let previousPhase:string|null=null,leaving=false,renderedFrames=0,rematchPending=false,rematchError=false;
   let view=adapter.getView();
+  let inputEnabled=false;
   const history:{tick:number;phase:string;players:unknown;robber:unknown}[]=[];
-  const keyboard=attachKeyboardInput({window,surface:canvas,nextActionId:createActionIdSequence(),onChange:()=>{
-    const sample=keyboard.sample();adapter.sampleInput(sample.held,sample.actions);
-  },onLocalIntent:()=>openMenu()});
+  const nextActionId=createActionIdSequence();
+  const keyboard=attachKeyboardInput({window,surface:canvas,nextActionId,onChange:publishInput,onLocalIntent:()=>openMenu()});
+  const touch=attachTouchInput({window,root:touchRoot,nextActionId,onChange:publishInput,onCancel:clearAllInput});
+  function clearAllInput(){
+    const enabled=inputEnabled;inputEnabled=false;
+    keyboard.releaseAll();touch.releaseAll();adapter.clearInput();inputEnabled=enabled;
+  }
+  function publishInput(){
+    if(!inputEnabled||disposed)return;
+    const sample=combineInputSamples(keyboard.sample(),touch.sample());
+    adapter.sampleInput(sample.held,sample.actions);
+  }
   const listen=(id:string,action:()=>void)=>find(id).addEventListener('click',action,{signal:listeners.signal});
-  const disableInput=()=>{keyboard.setGameplayActive(false);adapter.clearInput();};
-  function openMenu(){if(!city||!['countdown','intro','chase'].includes(view.phase??'')||menu.open||result.open)return;disableInput();menu.showModal();resume.focus();}
+  const disableInput=()=>{inputEnabled=false;keyboard.setGameplayActive(false);touch.setGameplayActive(false);adapter.clearInput();};
+  function openMenu(){if(!city||!['countdown','intro','chase'].includes(view.phase??'')||menu.open||result.open)return;disableInput();touchRoot.hidden=true;rotateGuide.hidden=true;menu.showModal();resume.focus();}
   function closeMenu(){menu.close();update(view);canvas.focus();}
   function leave(){disableInput();leaving=true;menu.close();result.close();adapter.dispatch({type:'leaveRoom'});}
   listen('open-menu',openMenu);listen('resume',closeMenu);listen('leave-game',leave);listen('leave-result',leave);
+  // A second finger can open Menu while the first is holding a movement button;
+  // browsers do not consistently synthesize native clicks for secondary touches.
+  menuButton.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='touch'||event.pointerType==='pen'){event.preventDefault();openMenu();}
+  },{signal:listeners.signal});
   listen('rematch',()=>{if(!view.result?.canRequestRematch||rematchPending)return;rematchPending=true;rematchError=false;rematch.disabled=true;adapter.dispatch({type:'requestRematch'});});
   listen('reduced-motion',()=>adapter.dispatch({type:'changeSettings',settings:{reducedEffects:!view.settings.reducedEffects}}));
   listen('quality',()=>adapter.dispatch({type:'changeSettings',settings:{quality:view.settings.quality==='low'?'medium':'low'}}));
@@ -44,7 +67,7 @@ export function startChaseApp() {
   // During countdown/intro gameplay input remains disabled, but the local menu works.
   window.addEventListener('keydown',event=>{
     if(event.defaultPrevented||event.repeat||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey)return;
-    if(event.key==='Escape'&&['countdown','intro'].includes(view.phase??'')&&(event.target===canvas||event.target===menuButton)){
+    if(event.key==='Escape'&&['countdown','intro','chase'].includes(view.phase??'')&&(event.target===canvas||event.target===menuButton||touchRoot.contains(event.target as Node))){
       event.preventDefault();openMenu();
     }
   },{signal:listeners.signal});
@@ -58,8 +81,16 @@ export function startChaseApp() {
     lobby.hidden=playing||assetState!=='ready';hud.hidden=!playing||assetState!=='ready';
     canvas.hidden=false;canvas.tabIndex=playing?0:-1;canvas.setAttribute('aria-hidden',String(!playing));menuButton.hidden=!playing||assetState!=='ready'||next.phase==='results';
     loading.hidden=assetState==='ready';
-    keyboard.setGameplayActive(playing&&next.phase==='chase'&&assetState==='ready'&&!menu.open&&!result.open&&!leaving);
-    if(!keyboard.active)adapter.clearInput();
+    const touchMode=hasTouch(), rotated=touchMode&&portrait.matches;
+    const menuLabel=touchMode?'Menu':'Menu · Esc';if(menuButton.textContent!==menuLabel)menuButton.textContent=menuLabel;
+    const controlsVisible=playing&&assetState==='ready'&&!menu.open&&!result.open&&next.phase!=='results'&&!leaving;
+    touchRoot.hidden=!controlsVisible||!touchMode||rotated;
+    rotateGuide.hidden=!controlsVisible||!rotated;
+    inputEnabled=controlsVisible&&next.phase==='chase'&&!rotated;
+    keyboard.setGameplayActive(inputEnabled);
+    touch.setGameplayActive(inputEnabled&&touchMode);
+    touch.setAvailable(availableTouchControls(next));touchUi.update(next);
+    if(!inputEnabled)adapter.clearInput();
     const snapshot=adapter.getSnapshot();city?.update(snapshot,next);
     if(snapshot){history.push({tick:snapshot.match.tick,phase:snapshot.match.phase,players:snapshot.players,robber:snapshot.robber});if(history.length>100)history.shift();}
     find('reduced-motion').setAttribute('aria-pressed',String(next.settings.reducedEffects));
@@ -109,7 +140,7 @@ export function startChaseApp() {
   listen('leave-loading',leave);
   // Sample held intent independently of graphics FPS; transport still caps sends at 30 Hz.
   const inputPump=setInterval(()=>{
-    if(!disposed&&keyboard.active){const sample=keyboard.sample();adapter.sampleInput(sample.held,sample.actions);}
+    publishInput();
   },1000/30);
   const render=()=>{
     if(disposed||!city)return;
@@ -119,12 +150,16 @@ export function startChaseApp() {
   };
   engine.runRenderLoop(render);
   window.addEventListener('resize',()=>engine.resize(),{signal:listeners.signal});
+  const deviceChanged=()=>{disableInput();document.documentElement.dataset.touch=String(hasTouch());update(adapter.getView());};
+  coarse.addEventListener('change',deviceChanged,{signal:listeners.signal});
+  portrait.addEventListener('change',deviceChanged,{signal:listeners.signal});
   async function shutdown(){
     if(disposed)return;disposed=true;clearInterval(inputPump);pending?.abort();listeners.abort();unsubscribe();stopEvents();detachMenu();detachResults();
-    keyboard.dispose();unmountLobby();unmountHud();menu.close();result.close();engine.stopRenderLoop(render);city?.dispose();city=undefined;engine.dispose();await adapter.dispose();
+    disableInput();keyboard.dispose();touch.dispose();touchUi.dispose();touchRoot.hidden=true;rotateGuide.hidden=true;unmountLobby();unmountHud();menu.close();result.close();engine.stopRenderLoop(render);city?.dispose();city=undefined;engine.dispose();await adapter.dispose();
   }
   window.addEventListener('pagehide',()=>{void shutdown();},{signal:listeners.signal});
   void reloadCity();
   return {shutdown,inspect:()=>({view:adapter.getView(),snapshot:adapter.getSnapshot(),history:[...history],assetState,assetError,
-    renderedFrames,city:city?.inspect()??null,inputActive:keyboard.active,diagnostics:adapter.diagnostics(),disposed})};
+    renderedFrames,city:city?.inspect()??null,inputActive:inputEnabled,touch:touch.inspect(),
+    held:combineInputSamples({held:keyboard.held(),actions:[]},{held:touch.held(),actions:[]}).held,diagnostics:adapter.diagnostics(),disposed})};
 }
