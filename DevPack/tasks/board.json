@@ -114,7 +114,7 @@
       "integration_commit": "50d552d",
       "evidence": [
         "coordination/handoffs/T003.md",
-        "npm run check (typecheck \u2192 build \u2192 test) exit 0: simulation 30/30, shared/fixtures 97/97",
+        "npm run check (typecheck → build → test) exit 0: simulation 30/30, shared/fixtures 97/97",
         "replay equality, seeded choice, RNG reference, tick/phase schedule, invalid delta/input, exactly-once actions, event drain, isolation and immutability tests",
         "compiled dist resolves under plain Node and matches the source build",
         "dev/built server /health and client dev/preview in headless Chrome 154 OK",
@@ -871,7 +871,7 @@
       "id": "T020",
       "title": "Integrate first playable online chase",
       "lane": "D",
-      "status": "ready",
+      "status": "in_review",
       "depends_on": [
         "T012",
         "T013",
@@ -884,7 +884,7 @@
       ],
       "owner": "Chat D (Codex; T020 implementer and coordinator)",
       "branch": "task/T020-online-chase",
-      "base_commit": "642e89ac1934bf8c35749df32c090d5be786503e",
+      "base_commit": "57f0b4241d00dcd1bf4dd598811bd95de0be12a2",
       "write_paths": [
         "apps/client/src/bootstrap/",
         "apps/server/src/bootstrap/",
@@ -894,20 +894,147 @@
       ],
       "integration_commit": null,
       "evidence": [
-        "2026-11-19: coordinator identity and main/T017\u2013T020 HEADs/claims verified; T012\u2013T016 accepted integration is present. T017\u2013T019 were ready/unlaunched at coordinator startup; subsequently launched and registered. Coordination readiness is not gameplay completion.",
+        "2026-11-19: coordinator identity and main/T017–T020 HEADs/claims verified; T012–T016 accepted integration is present. T017–T019 were ready/unlaunched at coordinator startup; subsequently launched and registered. Coordination readiness is not gameplay completion.",
         "coordination/BATCH_4_INTEGRATION.md: published API inventory, unresolved live HUD source, future exact-lease needs and concrete assembly/acceptance checklist; no implementation/check/browser pass claimed.",
-        "T017\u2013T019 accepted integration at 642e89ac1934bf8c35749df32c090d5be786503e. Clean T020 checkout will be fast-forwarded to this accepted code plus acceptance documentation by root as part of the authorized merge. No T020 gameplay has been implemented or started. Read current main tracking on resume; build before using production outputs."
+        "T017–T019 accepted integration at 642e89ac1934bf8c35749df32c090d5be786503e. Clean T020 checkout will be fast-forwarded to this accepted code plus acceptance documentation by root as part of the authorized merge. No T020 gameplay has been implemented or started. Read current main tracking on resume; build before using production outputs.",
+        "2026-11-19 resume: user confirms integration; independently verified every T012–T019 integration commit is an ancestor of clean T020 HEAD 57f0b424. Gameplay assembly started; acceptance pending.",
+        "2026-11-19: T020 implemented uncommitted in assigned checkout. Mandatory check PASS 448 tests/build/typecheck/validate/smoke (7 FPS SwiftShader); seven new integration/render tests registered/executed. Final real keyboard chase dev/built PASS capture (ticks 5678/5642), same-rule practice escape (5883), focus/menu/rematch/errors/retry/cleanup. Existing browser coverage completed with unchanged built-vehicle retry after initial CDP timeout; original monolithic command was not green. Independent authority/state review has no blocking findings. Actual screenshots inspected; provisional city/device limits in coordination/handoffs/T020.md in T020 checkout. Awaiting manual review/commit/integration; no Git writes."
       ],
       "blocker": null,
       "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
       "reservation_verified": {
         "date": "2026-11-19",
-        "head": "46811168fab6feab33858ff0830a8d0631273fa8",
+        "head": "57f0b4241d00dcd1bf4dd598811bd95de0be12a2",
         "clean_at_registration": true
       },
       "chat_id": "01a1ea31-eab3-7e02-a75c-948fa0e4986c",
       "host": "local",
-      "coordination_status": "active"
+      "coordination_status": "active",
+      "leases": [
+        {
+          "path": "packages/shared/src/presentation.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Add optional server-derived atomic chase cue snapshot extension; no authority inputs or tuning change."
+        },
+        {
+          "path": "packages/shared/src/index.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Export presentation extension types."
+        },
+        {
+          "path": "packages/simulation/src/index.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Export existing pure volume intersection helper for server LOS; no rule changes."
+        },
+        {
+          "path": "apps/server/src/adapters/match-simulation.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Attach same-tick legal actions and authored-collider torso LOS to server snapshot."
+        },
+        {
+          "path": "apps/client/src/network/decode.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Validate optional additive cues and player binding."
+        },
+        {
+          "path": "apps/client/src/network/adapter.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Bind accepted server cues to exact decoded snapshot for existing HUD. T020-INTEGRATION-004: tolerate late input wrongPhase at phase transitions by clearing queued input without a false room failure; retain all other validation/command errors.",
+          "additional_request_ids": [
+            "T020-INTEGRATION-004"
+          ]
+        },
+        {
+          "path": "apps/client/index.html",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Normal app DOM/accessible shell entry replacing smoke-only layout."
+        },
+        {
+          "path": "apps/client/package.json",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Declare existing @stopthatguy/world runtime workspace dependency only."
+        },
+        {
+          "path": "package-lock.json",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Reflect that existing workspace dependency; no package/version changes."
+        },
+        {
+          "path": "package.json",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Register nested chase integration tests and browser dev/built gates."
+        },
+        {
+          "path": "DESIGN.md",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-001",
+          "status": "granted",
+          "scope": "Document existing lobby/HUD design and T020 shell token owners; no rebrand."
+        },
+        {
+          "path": "apps/client/src/network/browser/acceptance.mjs",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-002",
+          "status": "granted",
+          "scope": "Keep first-street transport regression on explicit regression bootstrap after normal entry migrates to city."
+        },
+        {
+          "path": "apps/server/src/rooms/test/bootstrap.test.mjs",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-002",
+          "status": "granted",
+          "scope": "Expect LISBON_CITY_WORLD from normal production bootstrap; preserve consistency assertions."
+        },
+        {
+          "path": "apps/server/src/rooms/index.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-003",
+          "status": "granted",
+          "scope": "Optional trusted server seed source for reproducible real-browser authored-city acceptance; production uses crypto randomInt. Never accept seed from client."
+        },
+        {
+          "path": "apps/server/src/rooms/game-room.ts",
+          "checkout": "/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack",
+          "owner": "Chat D/T020",
+          "request_id": "T020-INTEGRATION-003",
+          "status": "granted",
+          "scope": "Receive trusted server seed source at composition; no config/world/movement changes and no input overrides."
+        }
+      ]
     },
     {
       "id": "T021",

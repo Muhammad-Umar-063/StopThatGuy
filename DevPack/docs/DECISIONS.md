@@ -306,3 +306,26 @@ is accepted. Exact evidence/limits: coordination/integration/BATCH_4.md. Root
 fast-forwards the clean T020 branch to accepted main as part of this authorized
 local merge; D may resume T020 with its existing implementation scope. This starts
 no gameplay work and grants no automatic future commits. User pushes main.
+
+### 19 November 2026 — T020 normal app assembly
+
+T017–T019 accepted integration and dependency ancestry verified in clean T020 at 57f0b424. D resumes implementation. Exact additional integration leases T020-INTEGRATION-001 are recorded in ACTIVE_WORK and board before edits. Proposed optional ServerSnapshot chaseCues is server output only, published atomically with its tick; absent cues remain unknown. It is additive within protocol2 (old decoders allow unknown fields); no closed enum or command changes. Same-state legal actions and torso LOS over authored collision geometry supply cues; visibility does not mean camera-frustum visibility or capture permission. Independent contract review and new validation tests are required before acceptance. No early buffer, prediction, vehicle authority, or tuning changes.
+
+### 19 November 2026 — T020 implementation ready for review
+
+Optional same-tick chase cues and terminal input handling passed independent contract/
+state review and regression tests. Suppressing only late input/wrongPhase clears
+queued intent without advancing acknowledgements or erasing other errors; rematch
+errors require an actual rematch attempt. Final check passed 448 tests and both real
+keyboard city browser gates passed capture plus natural same-rule practice escape.
+T020 remains uncommitted/in_review; no integration, Git grant, final-city art or
+physical-device performance acceptance is implied. Exact evidence and limitations
+are in the T020 checkout handoff. Existing exclusive leases remain held until review
+and integration; no new feature task starts.
+
+### 23 November 2026 — T020 integration and batch-5 setup authorized
+
+User explicitly authorizes root to commit and merge T020 locally, then prepare
+T021–T024 worktrees and prompts. User will push main. Root owns serial review,
+integration and setup tracking for this operation; preserve D's existing records.
+Future feature tasks remain uncommitted unless separately authorized.

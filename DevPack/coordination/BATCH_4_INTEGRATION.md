@@ -1,7 +1,10 @@
 # Batch 4 assembly and acceptance checklist
 
 Current integration status (19 November): T017–T019 are accepted on main; see
-integration/BATCH_4.md. T020 is ready with an updated checkout, not implemented.
+integration/BATCH_4.md. T020 is now `in_review`, implemented and tested in its assigned
+checkout with no commit or integration. Current evidence: the T020 checkout
+`coordination/handoffs/T020.md` and main ACTIVE_WORK/board. All planning statements
+below, including planned/clean/not-implemented language, are historical.
 The dated planning/review notes below preserve history; their pending-commit and
 old-base statements are superseded by the acceptance record.
 
