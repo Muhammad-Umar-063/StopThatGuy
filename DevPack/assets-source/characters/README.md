@@ -45,3 +45,11 @@ extension is required. Runtime decoding uses the integrated lazy asset API.
 The two runtime files total approximately 2 MiB. Source consists of small text
 files. Git LFS is not justified at this size; no Git configuration is changed.
 Characters are visual only; their meshes never supply authoritative collision.
+
+## T023 seated fit correction
+
+A small hip-weighted pelvis cloth volume closes the saddle gap revealed by the
+riding poses. The rest skeleton, weights on existing surfaces and five authored
+locomotion clips stay unchanged. Current counts/hashes are in export-report.json;
+the new procedural riding/transfer/stumble behavior lives in the client animation
+module, not in extra GLB clips. No external media or permission change.

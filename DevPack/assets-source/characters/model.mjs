@@ -12,6 +12,10 @@ export function model(identity,lod){
  // Tailored torso with shoulder roll, chest volume, waist and a shaped hem.
  L([[0,.89,0,.04,.05],[0,.92,0,.143,.095],[0,1.00,0,.155,.098],[0,1.14,0,.15,.094],[0,1.30,.007,.195,.112],[0,1.39,0,.221,.105],[0,1.445,-.005,.185,.09],[0,1.48,0,.075,.055],[0,1.49,0,.063,.049]],'top');
  L([[0,.895,0,.13,.09],[0,.905,0,.148,.096],[0,.94,0,.154,.099]],'panel');
+ // Continuous pelvis cloth volume: the original separate thigh lofts left a
+ // visible saddle gap when flexed. Rigid hip weighting gives a seated underside
+ // 120 mm below the hip joint without changing the rig or locomotion clips.
+ E([0,.905,-.015],[.138,.115,.095],'pants',fixed('hips'));
  // Neck, collar and anatomical face: jaw, cheek, temple, brow and rounded crown.
  L([[0,1.455,0,.061,.048],[0,1.51,0,.062,.053],[0,1.565,.006,.058,.052]],'skin',fixed('neck'));
  L([[0,1.475,0,.067,.056],[0,1.515,0,.07,.059],[0,1.525,0,.065,.054]],'panel',fixed('neck'));

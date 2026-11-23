@@ -21,6 +21,8 @@ export interface VehicleDefinition {
   readonly wheels: readonly { readonly pivot: string; readonly radiusM: number }[];
   readonly steering: readonly string[];
   readonly crank: string | null;
+  /** Contact frames counterrotate under crank; cylindrical pedal geometry is symmetric. */
+  readonly pedalContacts?:readonly string[];
   readonly seats: readonly VehicleSeat[];
 }
 // Generated from the single authored source and verified against GLB nodes and world limits.

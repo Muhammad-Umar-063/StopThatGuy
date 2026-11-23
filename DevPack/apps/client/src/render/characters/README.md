@@ -54,3 +54,14 @@ FPS, GPU memory/thermal behavior and user art approval remain unverified. Future
 riding, stumble, police and victory expansion is intentionally outside this task.
 Full online presentation wiring remains T020; no character was silently installed
 in the normal smoke bootstrap. No dependency or lockfile edit is required.
+
+## T023 extension
+
+`../animation/riding.ts` adds a borrowed riding controller and an optional owned lazy
+composition; see its README for accepted-state integration and disposal order.
+`Character.placeVisual` is a validated renderer-only root override and contact-shadow
+switch after pose sampling. `isDisposed` supports safe borrowed ownership. Normal
+`update` restores foot placement/shadow and retains the original locomotion/LOD API.
+The original skeleton and five exported clips are unchanged. A small original pelvis
+cloth volume supplies a continuous seated underside; source/export/manifest regenerate
+with the existing tool. Procedural transfer/riding/stumble poses are not new GLB clips.

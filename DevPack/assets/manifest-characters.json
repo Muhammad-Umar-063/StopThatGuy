@@ -23,10 +23,10 @@
         "text": null
       },
       "modifications": "Original ring-surface anatomy/clothing, weighted 17-joint skeleton, analytical foot trajectories exported as real glTF quaternion/translation clips, three independently authored mesh resolutions; X reflection with reversed winding for Babylon glTF conversion. No third-party model/texture or generative media service.",
-      "fileSizeBytes": 954952,
+      "fileSizeBytes": 983272,
       "generatorTermsCheckedAt": null,
       "technical": {
-        "triangles": 19252,
+        "triangles": 19940,
         "lods": 3,
         "materials": 1,
         "textureSizes": [],
@@ -59,10 +59,10 @@
         "text": null
       },
       "modifications": "Original ring-surface anatomy/clothing, weighted 17-joint skeleton, analytical foot trajectories exported as real glTF quaternion/translation clips, three independently authored mesh resolutions; X reflection with reversed winding for Babylon glTF conversion. No third-party model/texture or generative media service.",
-      "fileSizeBytes": 1014440,
+      "fileSizeBytes": 1042780,
       "generatorTermsCheckedAt": null,
       "technical": {
-        "triangles": 20548,
+        "triangles": 21236,
         "lods": 3,
         "materials": 1,
         "textureSizes": [],

@@ -1,14 +1,14 @@
 {
   "sourceHashes": {
     "geometry.mjs": "88f89c93f71c149e5e39ac5f84845bc3ff772bf4b788bb7a7753a6fc665c99dc",
-    "definition.mjs": "9a13b9e420a8c62f96f06e6f662ba0fd5b0165741cd9182fb255ae129278e810",
+    "definition.mjs": "ab0957d0f3ca88d77a55d4efa1bfcf3c0456fe1f0777e8eebaff7fa0bc64f3a1",
     "model.mjs": "79811f0a4736d1990ed3b55415a968ae2d198dc8fa2308b7ba2cdcd46e3b0dc3",
     "export.mjs": "ccfe379a3b78bd5e85e1e784f86f0ed2137edb27b25f3eea1a05e4b854d5e686"
   },
   "vehicles": {
     "bicycle": {
-      "sha256": "8cec253295fe24ee12ec198809b16e60880ce99ed651078fe5e86a633c741ab2",
-      "fileSizeBytes": 462372,
+      "sha256": "fc2963b68566357ff4f9b38ef96049812a9279e673a24e672049f55976224f6c",
+      "fileSizeBytes": 462504,
       "lods": [
         {
           "level": 0,
@@ -38,7 +38,9 @@
         "pivot.steering",
         "pivot.wheel.front",
         "pivot.wheel.rear",
-        "pivot.crank"
+        "pivot.crank",
+        "pivot.contact.L",
+        "pivot.contact.R"
       ],
       "anchors": [
         "seat.rider",

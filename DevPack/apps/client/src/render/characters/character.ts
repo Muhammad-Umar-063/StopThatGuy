@@ -2,7 +2,7 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh.js';
 import {createContactShadow} from './contactShadow.js';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js';
 import { Color3 } from '@babylonjs/core/Maths/math.color.js';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector.js';
+import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 import { BoundingInfo } from '@babylonjs/core/Culling/boundingInfo.js';
 import type { Scene } from '@babylonjs/core/scene.js';
 import { loadVisualAsset, AssetLoadError } from '../assets/loadVisualAsset.js';
@@ -13,7 +13,11 @@ export type CharacterQuality='low'|'medium';
 export interface Character {
   readonly identity:CharacterIdentity;
   readonly animator:CharacterAnimator;
+  readonly isDisposed:boolean;
   update(dtSeconds:number,input:CharacterPresentation,cameraDistanceM:number):void;
+  /** Rendering-only root override after sampling a pose. Does not move a simulation body.
+   * Riding hides the ground blob; the vehicle retains its own contact shadow. */
+  placeVisual(position:Readonly<{x:number;y:number;z:number}>,rotation:Readonly<Quaternion>,cameraDistanceM:number,groundContact:boolean):void;
   setQuality(quality:CharacterQuality):void;
   /** Explicit snapshot allocation for tools/HUD, never called in the animation hot path. */
   inspect(): { identity:CharacterIdentity; lod:number; triangles:number; residentTriangles:number; materials:number; imageTextures:number; bonePaletteTextures:number; bonePaletteBytes:number; contactTriangles:number; skeletons:number; joints:number; vertexAndIndexBytes:number; phase:number; weights:number[]; turn:number; feet:number[][]; position:number[] };
@@ -33,7 +37,7 @@ export async function loadCharacter(scene:Scene,identity:CharacterIdentity,optio
     if(meshes.some(m=>!(m instanceof Mesh)||!m.skeleton)||asset.container.skeletons.length!==1)throw new Error('Character requires three skinned LOD meshes sharing one skeleton');
     const lods=meshes as Mesh[];
     animator=new CharacterAnimator(asset.container.animationGroups);
-    for(const m of lods){m.receiveShadows=true;m.checkCollisions=false;m.isPickable=false;m.setBoundingInfo(new BoundingInfo(new Vector3(-1,-.1,-1),new Vector3(1,2,1)));}
+    for(const m of lods){m.receiveShadows=true;m.checkCollisions=false;m.isPickable=false;m.setBoundingInfo(new BoundingInfo(new Vector3(-1.2,-.2,-1.2),new Vector3(1.2,2.2,1.2)));}
     shadowMaterial=new StandardMaterial(`${identity}:contact`,scene);shadowMaterial.diffuseColor=Color3.Black();shadowMaterial.specularColor=Color3.Black();shadowMaterial.alpha=1;shadowMaterial.backFaceCulling=false;shadowMaterial.disableLighting=true;shadowMaterial.disableDepthWrite=true;
     shadow=createContactShadow(`${identity}:contact`,scene);shadow.material=shadowMaterial;shadow.parent=asset.root;shadow.position.y=.003;shadow.isPickable=false;
     let quality=options.quality??'medium',lod=-1,disposed=false,lastDistance=0;
@@ -51,12 +55,18 @@ export async function loadCharacter(scene:Scene,identity:CharacterIdentity,optio
     const rig=animator,contact=shadow,material=shadowMaterial;
     const dispose=()=>{if(disposed)return;disposed=true;scene.onDisposeObservable.remove(observer);rig.dispose();contact.dispose();material.dispose();asset.dispose();};
     const observer=scene.onDisposeObservable.addOnce(dispose);
-    return {identity,animator:rig,
+    asset.root.rotationQuaternion=Quaternion.Identity();
+    return {identity,animator:rig,get isDisposed(){return disposed;},
       update(dt,input,distance){
         if(disposed)throw new Error('Character disposed');
         const p=input.position,slope=input.slope??0;
         if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.z)||!Number.isFinite(input.yaw)||!Number.isFinite(slope)||Math.abs(slope)>.6||!Number.isFinite(distance)||distance<0)throw new RangeError('Invalid character transform/distance');
-        rig.update(dt,input);asset.root.position.set(p.x,p.y,p.z);asset.root.rotation.set(-slope,input.yaw,0);lastDistance=distance;select(distance);
+        rig.update(dt,input);asset.root.position.set(p.x,p.y,p.z);Quaternion.RotationYawPitchRollToRef(input.yaw,-slope,0,asset.root.rotationQuaternion!);contact.setEnabled(true);lastDistance=distance;select(distance);
+      },
+      placeVisual(p,q,distance,groundContact){
+        if(disposed)throw new Error('Character disposed');
+        if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.z)||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z)||!Number.isFinite(q.w)||Math.abs(q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w-1)>1e-4||!Number.isFinite(distance)||distance<0)throw new RangeError('Invalid visual character placement');
+        asset.root.position.set(p.x,p.y,p.z);asset.root.rotationQuaternion!.copyFrom(q);contact.setEnabled(groundContact);lastDistance=distance;select(distance);
       },
       setQuality(value){if(disposed)throw new Error('Character disposed');if(value!=='low'&&value!=='medium')throw new RangeError('Unsupported character quality');quality=value;lod=-1;select(lastDistance);},
       inspect(){
