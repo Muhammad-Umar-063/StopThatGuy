@@ -15,3 +15,4 @@ export * from "./simulation.js";
 export * from "./ui.js";
 export * from "./validation.js";
 export type { ServerChaseCue, ServerSnapshot } from './presentation.js';
+export type { GroundedPredictionCheckpoint, PredictionCheckpointSet } from './prediction.js';

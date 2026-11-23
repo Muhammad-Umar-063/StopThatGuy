@@ -1,0 +1,138 @@
+{
+  "task": "T022",
+  "status": "blocked",
+  "utc": "2026-11-23T17:07:16.668262+00:00",
+  "cwd": "/home/umar/Downloads/StopThatGuy/.worktrees/T022/DevPack",
+  "branch": "task/T022-prediction",
+  "head": "931c3165d146c9fd61a17170d4e49e4a3516a1ee",
+  "acceptedT020": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+  "committed": false,
+  "commands": [
+    {
+      "command": "bash /home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch5/run-browser.sh npm run check",
+      "log": "test-results/prediction/check.log",
+      "exitCode": 1,
+      "typecheck": "pass",
+      "build": "pass",
+      "tests": {
+        "tests": 466,
+        "pass": 466,
+        "fail": 0,
+        "skipped": 0
+      },
+      "validation": "pass",
+      "smoke": {
+        "status": "fail",
+        "observedFramesInOneSecond": 2,
+        "minimum": 5,
+        "cause": "unresolved"
+      }
+    },
+    {
+      "command": "bash /home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch5/run-browser.sh npm run check",
+      "log": "test-results/prediction/check-final.log",
+      "exitCode": 1,
+      "typecheck": "pass",
+      "build": "pass",
+      "tests": {
+        "tests": 470,
+        "pass": 470,
+        "fail": 0,
+        "skipped": 0
+      },
+      "validation": "pass",
+      "smoke": {
+        "status": "fail",
+        "observedFramesInOneSecond": 2,
+        "minimum": 5,
+        "cause": "unresolved"
+      }
+    },
+    {
+      "command": "node --import tsx --conditions=stopthatguy-source --test tests/batch5-prediction.test.ts apps/client/src/network/prediction.test.ts",
+      "log": "test-results/prediction/final-focused.log",
+      "exitCode": 0,
+      "browserLock": false
+    },
+    {
+      "command": "env KEYBOARD_BROWSER_PORT=5422 ASSET_BROWSER_PORT=5522 npm run test:browser --workspace @stopthatguy/client",
+      "log": "test-results/prediction/client-browser.log",
+      "exitCode": 0,
+      "browserLock": true
+    },
+    {
+      "command": "node tests/integration/chase/browser.mjs --dev --quick",
+      "log": "test-results/prediction/chase-dev.log",
+      "exitCode": 0,
+      "browserLock": true
+    },
+    {
+      "command": "node tests/integration/chase/browser.mjs --quick",
+      "log": "test-results/prediction/chase-built.log",
+      "exitCode": 0,
+      "browserLock": true
+    },
+    {
+      "command": "node tests/integration/batch5/prediction/browser.mjs --dev",
+      "log": "test-results/prediction/browser-dev.log",
+      "exitCode": 0,
+      "browserLock": true
+    },
+    {
+      "command": "node tests/integration/batch5/prediction/browser.mjs",
+      "log": "test-results/prediction/browser-built.log",
+      "exitCode": 0,
+      "browserLock": true
+    }
+  ],
+  "diffCheck": "pass",
+  "newTextWhitespace": "pass",
+  "review": {
+    "reviewer": "/root/t014_review",
+    "type": "independent read-only source review; tests run by implementation owner",
+    "findingsResolved": [
+      "lane-memory bounds/pose consistency",
+      "authored-route extrapolation",
+      "same-tick departures",
+      "transport overflow fence"
+    ],
+    "remainingMaterialFindings": []
+  },
+  "priorDevChaseFailure": "Vite dependency optimization reload interrupted inspect(); isolated owned harness cache; warmed normal dev rerun passed. Original log: test-results/prediction/chase-dev-first.log",
+  "limits": [
+    "Normal app/city binding and T021 city-2/provisional-5 integration pending",
+    "Mounted prediction disabled",
+    "Real browser lab uses two independent SDK sessions and temporary diagnostic geometry",
+    "Remote client uses scripted input intents; no fabricated poses/results",
+    "Full capture/rematch scenarios are fixture/previous accepted coverage, not rerun by quick chase gate",
+    "Six-client bandwidth profiling and physical devices not measured",
+    "Smoke cause unresolved; threshold unchanged"
+  ],
+  "sourceSha256": {
+    "apps/client/src/network/prediction.test.ts": "5e487b87f6bec5c42c090f33c56c6ade1676de8b68daa8f92170788de381c258",
+    "apps/client/src/presentation/README.md": "6b9cb5657d9cf60c5a420996bcec116650f532c8a47b4353b91cfce85be65cf4",
+    "apps/client/src/presentation/browser/delayed-transport.ts": "eb1234d7d3d7685529dd0a454bb17e93b2a72f3b3be44dbb50959d82c45b91cc",
+    "apps/client/src/presentation/browser/demo.html": "cbf7b2fc4620e3c5cd98f3b752026ad695802f4dcb632dac7ccebbd2541260b6",
+    "apps/client/src/presentation/browser/demo.ts": "dfd43343b0b1882fe99b57ee9e6ce1e63ea67c09dcdd016bbf66a53eaabca28b",
+    "apps/client/src/presentation/correction.ts": "d7ec9f159249e666d01fc98f16ee1710159645a8adf203738381f207d9f4a489",
+    "apps/client/src/presentation/index.ts": "fe21bba7728551eb4c3d8b271c49085274fcd8ff5b202b36a82e06b5423f75c6",
+    "apps/client/src/presentation/interpolation.ts": "a759be1db3143ee07ff2ac1fe945b38aa12f929cb7b25f48e8ca866c097a697e",
+    "apps/client/src/presentation/timeline.ts": "7c1ea6737b778e580cd6f060a8ed981438b9467b75bdd81aaa5b7575237b69a9",
+    "packages/shared/src/prediction.ts": "29812de5d0888940f5bfa8736628ee2414f0ad76f047dfe9b427778a6531168c",
+    "packages/simulation/src/prediction/index.ts": "b888267089daf0c62a3d46f590a3e4c86f80052f815010e6ced0c84c5b39890f",
+    "packages/simulation/src/prediction/server.ts": "c50f3e628d0e62d64a91ad8a127133c86d247c128519086e25a7f6e4e2fd77a2",
+    "packages/simulation/src/prediction/validation.ts": "e215b451f88276419e05c2717de9df1bd669ea02fb780cd918ebfe19ed27a42c",
+    "tests/batch5-prediction.test.ts": "1c7cf08fc7d33373ae83ea60eb4f55907632aa90736b80d4a96bc1f528de0898",
+    "tests/integration/batch5/prediction/acceptance-server.ts": "4f00ce3ed896967c328f214277064c4d472fc0d4092238b290c3bd0576ebaf36",
+    "tests/integration/batch5/prediction/browser.mjs": "b641b2b55aa391944b70000d72b45c09bc279a5b5eed75ce04d9631cd4cdc8cf",
+    "tests/integration/batch5/prediction/legacy-decode.ts": "e9d1ac940b06aa748b43a70b47a3611d2c21f153b18f0a4939bdd258da553dc5",
+    "apps/client/package.json": "45e28d188bb7dde86b4fe61166c355b4b12d230c41357963f1f8dfcb3eec05d9",
+    "apps/client/src/network/adapter.ts": "dd33d1936c5e63d2c978a14416494728bd1567e97b60e25bd8b44db1f3459dc3",
+    "apps/client/src/network/decode.ts": "6559dfbb4385693490e5d50d778de525306a79df55c3f442a8968c12c5cbee70",
+    "apps/server/src/adapters/match-simulation.ts": "f55d655368fcf0935a1406dfc4dacdee4fe00b0afc5197f090c6d9368f8656bc",
+    "package-lock.json": "80f21c6d172af6b88631efa7c684f8d5029965ed0c357b3e539d8a3de7fde94f",
+    "packages/shared/src/index.ts": "521c2456a5c8e8e37afb73963e2c2e2c8fc52ac2dbdf393425557e0150bceb9a",
+    "packages/shared/src/presentation.ts": "739e38df003bab8dac3d8210dbae674e9d043ef3aa34aeb922e142cd70377848",
+    "packages/simulation/package.json": "f3da39d10f9f7185612025f66b4902441a8317cbe8a5b5a60d8410ac8c5d2daa"
+  }
+}

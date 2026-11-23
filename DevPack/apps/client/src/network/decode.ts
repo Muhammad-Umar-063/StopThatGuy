@@ -1,3 +1,4 @@
+import { restoreGroundedPrediction, validPredictionEnvelope, type MovementContext } from '@stopthatguy/simulation/prediction';
 import {
   AWARD_KINDS, CAPTURE_CANCEL_REASONS, CLIENT_COMMAND_TYPES, COMMAND_REJECTION_CODES, CONNECTION_STATUSES,
   DEDUCTION_REASONS, INTERACTABLE_STATES, INTERACTABLE_TYPES, LOCOMOTION_STATES, MATCH_MODES, MATCH_PHASES,
@@ -58,7 +59,7 @@ const cue = shape({ playerId: text, robberVisible: bool, legalActions: shape({
   left: directional, right: directional, canSprint: bool, canCapture: bool, canSabotage: bool, interact,
 }) });
 
-export function decodeSnapshot(raw: unknown, expected: VersionInfo, localId: string): ServerSnapshot {
+export function decodeSnapshot(raw: unknown, expected: VersionInfo, localId: string, predictionContext?: MovementContext): ServerSnapshot {
   if (typeof raw !== 'string' || raw.length > 262144) throw new NetworkFailure('invalidRequest');
   let value: unknown;
   try { value = JSON.parse(raw); } catch { throw new NetworkFailure('invalidRequest'); }
@@ -74,6 +75,14 @@ export function decodeSnapshot(raw: unknown, expected: VersionInfo, localId: str
     if (!list(cue, 6)(decoded.chaseCues) || new Set(decoded.chaseCues.map(c => c.playerId)).size !== decoded.chaseCues.length
       || decoded.chaseCues.some(c => !ids.has(c.playerId) || decoded.match.phase !== 'chase'
         || !decoded.players.some(p => p.id === c.playerId && p.connection === 'connected' && p.participation === 'active'))) {
+      throw new NetworkFailure('invalidRequest');
+    }
+  }
+  if (decoded.prediction !== undefined) {
+    if (!record(decoded.prediction) || !uint(decoded.prediction.version) || (decoded.prediction.version as unknown) === 0) throw new NetworkFailure('invalidRequest');
+    if (decoded.prediction.version !== 1) delete decoded.prediction; // Unknown version is unavailable, not guessed.
+    else if (!validPredictionEnvelope(decoded) || predictionContext && decoded.prediction.players.some(c =>
+      !restoreGroundedPrediction(decoded.players.find(p => p.id === c.playerId)!, c, predictionContext))) {
       throw new NetworkFailure('invalidRequest');
     }
   }
