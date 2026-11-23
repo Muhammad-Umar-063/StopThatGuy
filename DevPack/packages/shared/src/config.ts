@@ -32,7 +32,7 @@ export const PROTOCOL_LIMITS = Object.freeze({
   maxVersionLabelLength: 32,
 });
 
-export const CONFIG_VERSION = "provisional-4";
+export const CONFIG_VERSION = "provisional-5";
 
 export interface GameTuning {
   readonly configVersion: string;
@@ -77,6 +77,23 @@ export interface GameTuning {
     readonly bicycleSpeedMps: number;
     readonly scooterSpeedMps: number;
     readonly liftPassengerSeats: number;
+    readonly interactionRangeM: number;
+    readonly interactionMaxSpeedMps: number;
+    readonly borrowMs: number;
+    readonly bodyRadiusM: number;
+    readonly bicycleAccelerationMps2: number;
+    readonly bicycleCoastMps2: number;
+    readonly bicycleBrakeMps2: number;
+    /** Dimensionless directed-uphill coefficient: speed / (1 + penalty * max(0, rise / horizontal run)). */
+    readonly bicycleUphillPenalty: number;
+    readonly scooterAccelerationMps2: number;
+    readonly scooterCoastMps2: number;
+    readonly scooterBrakeMps2: number;
+    readonly scooterTurnSpeedMps: number;
+    readonly liftSpeedMps: number;
+    readonly liftStopMs: number;
+    readonly liftBoardSpeedMps: number;
+    readonly liftBodyRadiusM: number;
   };
   readonly robber: {
     /** Visible, stopped dismount at an authored foot boundary; fixed simulation time. */
@@ -130,7 +147,25 @@ export const DEFAULT_TUNING: GameTuning = deepFreeze({
     bodyRadiusM: 0.35, bodyHeightM: 1.8, collisionSkinM: 0.01,
   },
   junction: { approachWindowMinM: 5, approachWindowMaxM: 8, turnInputBufferMs: 250, approachTimeMs: 1_000 },
-  vehicles: { bicycleSpeedMps: 7, scooterSpeedMps: 10, liftPassengerSeats: 2 },
+  vehicles: {
+    bicycleSpeedMps: 7, scooterSpeedMps: 10, liftPassengerSeats: 2,
+    interactionRangeM: 2.5,
+    interactionMaxSpeedMps: 1,
+    borrowMs: 750,
+    bodyRadiusM: 0.6,
+    bicycleAccelerationMps2: 3,
+    bicycleCoastMps2: 2,
+    bicycleBrakeMps2: 6,
+    bicycleUphillPenalty: 5,
+    scooterAccelerationMps2: 3,
+    scooterCoastMps2: 1.5,
+    scooterBrakeMps2: 5,
+    scooterTurnSpeedMps: 4,
+    liftSpeedMps: 3,
+    liftStopMs: 2000,
+    liftBoardSpeedMps: 0.25,
+    liftBodyRadiusM: 0.9,
+  },
   robber: { transitionMs: 1_000 },
   sabotage: { rangeM: 1.5, cooldownMs: 3_000, disruptionMs: 500, protectionMs: 1_500 },
   capture: { rangeM: 1.5, attemptMs: 350, maxRelativeSpeedMps: 3, maxMountedSpeedMps: 4, facingHalfAngleDeg: 60 },

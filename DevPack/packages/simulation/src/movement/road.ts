@@ -6,8 +6,8 @@ import { integrateSpeed } from "./kinematics.js";
 import { planBranch, traverse, travelMode } from "./traversal.js";
 
 const NONE: DirectionalOption = { kind: "none" };
-export const movementBody = (context: MovementContext) => ({
-  radiusM: context.tuning.movement.bodyRadiusM,
+export const movementBody = (context: MovementContext, locomotion: MovementState["locomotion"] = "onFoot") => ({
+  radiusM: locomotion === "onFoot" ? context.tuning.movement.bodyRadiusM : context.tuning.vehicles.bodyRadiusM,
   heightM: context.tuning.movement.bodyHeightM,
   skinM: context.tuning.movement.collisionSkinM,
 });
@@ -27,7 +27,7 @@ function direction(current: MovementState, side: "left" | "right", context: Move
     const early = distance < start && context.allowEarlyTurnBuffer === true && current.speedMps > 0
       && start - distance <= current.speedMps * Math.min(250, tuning.junction.turnInputBufferMs) / 1000;
     if ((distance >= start || early) && distance <= junction.window.endM) {
-      const branch = junction.branches.find((b) => b.side === side && planBranch(world, current, b, movementBody(context)) !== null);
+      const branch = junction.branches.find((b) => b.side === side && planBranch(world, current, b, movementBody(context, current.locomotion)) !== null);
       if (branch) return { kind: "turn", junctionId: junction.id, toEdgeId: branch.toEdgeId,
         label: world.edges.get(branch.toEdgeId)!.edge.label, ...(early ? { earlyBuffer: true } : {}) };
     }
@@ -39,7 +39,7 @@ function direction(current: MovementState, side: "left" | "right", context: Move
   if (offset === undefined) return NONE;
   const from = poseOnRoute(world, current.route).position;
   const to = poseOnRoute(world, { ...current.route, laneIndex, lateralOffsetM: offset }).position;
-  return sweepBody(from, to, world.world.colliders, movementBody(context)).fraction === 1
+  return sweepBody(from, to, world.world.colliders, movementBody(context, current.locomotion)).fraction === 1
     ? { kind: "laneChange", toLaneIndex: laneIndex } : NONE;
 }
 
@@ -61,7 +61,7 @@ export const roadMovementKernel: MovementKernel = (current, input, context) => {
   const startTurn = (option: Extract<DirectionalOption, { kind: "turn" }>) => {
     const junction = world.junctionsByFromEdge.get(state.route.edgeId)!;
     const branch = junction.branches.find((b) => b.toEdgeId === option.toEdgeId)!;
-    const plan = planBranch(world, state, branch, movementBody(context));
+    const plan = planBranch(world, state, branch, movementBody(context, state.locomotion));
     if (plan) {
       motion.turn = { ...plan, junctionId: junction.id, distanceM: 0 };
       motion.laneShift = null;
@@ -100,10 +100,20 @@ export const roadMovementKernel: MovementKernel = (current, input, context) => {
   let distanceM = 0;
   const accelerate = (ms: number, sprint: boolean) => {
     if (ms <= 0) return;
-    const modeSpeed = state.locomotion === "onFoot" ? (sprint ? config.sprintSpeedMps : config.runSpeedMps)
+    let modeSpeed = state.locomotion === "onFoot" ? (sprint ? config.sprintSpeedMps : config.runSpeedMps)
       : state.locomotion === "bicycle" ? tuning.vehicles.bicycleSpeedMps : tuning.vehicles.scooterSpeedMps;
+    if (state.locomotion === "bicycle") modeSpeed /= 1 + tuning.vehicles.bicycleUphillPenalty * uphillGrade(state, context);
+    if (state.locomotion === "scooter" && (motion.turn || state.route.distanceM >=
+      (world.junctionsByFromEdge.get(state.route.edgeId)?.window.startM ?? Infinity))) {
+      modeSpeed = Math.min(modeSpeed, tuning.vehicles.scooterTurnSpeedMps);
+    }
+    const rates = state.locomotion === "bicycle"
+      ? { brakeMps2: tuning.vehicles.bicycleBrakeMps2, accelerationMps2: tuning.vehicles.bicycleAccelerationMps2, coastMps2: tuning.vehicles.bicycleCoastMps2 }
+      : state.locomotion === "scooter"
+        ? { brakeMps2: tuning.vehicles.scooterBrakeMps2, accelerationMps2: tuning.vehicles.scooterAccelerationMps2, coastMps2: tuning.vehicles.scooterCoastMps2 }
+        : config;
     const target = input.brakeHeld || !input.forwardHeld ? 0 : Math.min(modeSpeed, speedLimit);
-    const rate = input.brakeHeld ? config.brakeMps2 : target > state.speedMps ? config.accelerationMps2 : config.coastMps2;
+    const rate = input.brakeHeld ? rates.brakeMps2 : target > state.speedMps ? rates.accelerationMps2 : rates.coastMps2;
     const next = integrateSpeed(state.speedMps, target, rate, ms / 1000);
     state.speedMps = next.speedMps;
     distanceM += next.distanceM;
@@ -130,7 +140,21 @@ export const roadMovementKernel: MovementKernel = (current, input, context) => {
     offset = motion.laneShift.fromOffsetM + (target - motion.laneShift.fromOffsetM) * motion.laneShift.elapsedMs / config.laneShiftMs;
     if (motion.laneShift.elapsedMs >= config.laneShiftMs) motion.laneShift = null;
   }
-  const result = traverse(state, distanceM, offset, context, movementBody(context));
+  const result = traverse(state, distanceM, offset, context, movementBody(context, state.locomotion));
   if (result.blocked) result.state.speedMps = 0;
   return { state: result.state, pose: result.pose };
 };
+
+/** Directed grade of the current authored segment; downhill never increases the bicycle speed cap. */
+function uphillGrade(state: MovementState, context: MovementContext): number {
+  const turn = state.motion?.turn;
+  const indexed = context.world.edges.get(state.route.edgeId)!;
+  const points = turn?.path.points ?? indexed.edge.centerline;
+  const cumulative = turn?.path.cumulativeM ?? indexed.cumulativeM;
+  const distanceM = turn?.distanceM ?? state.route.distanceM;
+  let i = 1;
+  while (i < points.length - 1 && cumulative[i]! <= distanceM) i++;
+  const a = points[i - 1]!, b = points[i]!;
+  const run = Math.hypot(b.x - a.x, b.z - a.z);
+  return run > 1e-10 ? Math.max(0, (b.y - a.y) / run) : Infinity;
+}

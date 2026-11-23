@@ -32,6 +32,8 @@ import { initializeRobber, type RobberMemory } from "./robber/robber.js";
 import type { CaptureMotion } from "./capture/motion.js";
 import type { CaptureAttempt } from "./capture/memory.js";
 import { movementBody } from "./movement/road.js";
+import { initializeLift, type LiftMemory } from "./vehicles/lift.js";
+import { borrowId, type BorrowClaim } from "./interactions/vehicles.js";
 
 /**
  * Opaque handle for one match. Callers can only pass it back to the Simulation methods; the data lives
@@ -60,6 +62,9 @@ export interface InternalState {
   readonly robber: RobberRecord;
   readonly robberMemory: RobberMemory;
   readonly vehicles: VehicleRecord[];
+  readonly lifts: Map<VehicleId, LiftMemory>;
+  readonly parkedVehicleMotion: Map<VehicleId, MovementMemory>;
+  readonly borrowClaims: Map<VehicleId, BorrowClaim>;
   readonly police: PoliceRecord[];
   readonly interactables: InteractableRecord[];
   readonly rng: RngState;
@@ -95,7 +100,15 @@ function validateSetup(setup: SimulationSetup): void {
   if (![t.countdownMs, t.introMs].every((ms) => Number.isFinite(ms) && ms >= 0)) invalidSetup("countdown/intro must be ≥ 0 ms");
   if (!Number.isFinite(t.chaseTimeLimitMs) || msToTicks(t.chaseTimeLimitMs, tuning) < 1) invalidSetup("chase must last at least one tick");
   if (!Number.isFinite(tuning.robber.transitionMs) || tuning.robber.transitionMs <= 0) invalidSetup("robber transition must be positive");
-  if (![tuning.vehicles.scooterSpeedMps, tuning.vehicles.bicycleSpeedMps].every(n => Number.isFinite(n) && n > 0)) invalidSetup("invalid vehicle speed");
+  const vehicles = tuning.vehicles;
+  if (![vehicles.bicycleSpeedMps, vehicles.scooterSpeedMps, vehicles.liftPassengerSeats,
+    vehicles.interactionRangeM, vehicles.interactionMaxSpeedMps, vehicles.borrowMs, vehicles.bodyRadiusM,
+    vehicles.bicycleAccelerationMps2, vehicles.bicycleCoastMps2, vehicles.bicycleBrakeMps2, vehicles.bicycleUphillPenalty,
+    vehicles.scooterAccelerationMps2, vehicles.scooterCoastMps2, vehicles.scooterBrakeMps2, vehicles.scooterTurnSpeedMps,
+    vehicles.liftSpeedMps, vehicles.liftStopMs, vehicles.liftBoardSpeedMps, vehicles.liftBodyRadiusM].every(n => Number.isFinite(n) && n > 0)
+    || vehicles.liftPassengerSeats !== 2
+    || !Number.isSafeInteger(Math.ceil(vehicles.borrowMs / getFixedDeltaMs(tuning)))
+    || !Number.isSafeInteger(Math.ceil(vehicles.liftStopMs / getFixedDeltaMs(tuning)))) invalidSetup("invalid vehicle tuning");
   const capture = tuning.capture;
   if (![capture.rangeM, capture.attemptMs].every(n => Number.isFinite(n) && n > 0)
     || ![capture.maxRelativeSpeedMps, capture.maxMountedSpeedMps].every(n => Number.isFinite(n) && n >= 0)
@@ -103,7 +116,10 @@ function validateSetup(setup: SimulationSetup): void {
     || capture.facingHalfAngleDeg > 180 || !Number.isSafeInteger(Math.ceil(capture.attemptMs / getFixedDeltaMs(tuning)))) {
     invalidSetup("invalid capture tuning");
   }
-  if (world.schemaVersion !== WORLD_SCHEMA_VERSION) invalidSetup(`world schema ${world.schemaVersion} ≠ ${WORLD_SCHEMA_VERSION}`);
+  if (world.schemaVersion !== 1 && world.schemaVersion !== WORLD_SCHEMA_VERSION) invalidSetup(`unsupported world schema ${world.schemaVersion}`);
+  for (const spawn of world.spawns) if ("borrowSource" in spawn && (world.schemaVersion !== WORLD_SCHEMA_VERSION
+    || spawn.kind !== "vehicle" || spawn.access !== "borrowable" || !["bicycle", "scooter"].includes(spawn.vehicleType)
+    || spawn.borrowSource !== "consentingAdultNpc")) invalidSetup("borrowSource requires schema 2 consenting adult bicycle/scooter source");
   if (!MATCH_MODES.includes(setup.mode)) invalidSetup("unknown mode");
   const code = parseRoomCode(setup.roomCode);
   if (!code.ok || code.value !== setup.roomCode) invalidSetup("room code is not a normalized room code");
@@ -219,6 +235,15 @@ export function createInitialState(setup: SimulationSetup): SimulationState {
     .filter((z) => z.kind === "shop")
     .map((z) => ({ id: brandId<InteractableId>(z.id), type: "shopTheft", zoneId: z.id, state: "idle", actorId: null, progress: 0 }));
 
+  for (const vehicle of vehicles) {
+    const source = setup.world.spawns.find(spawn => (spawn.id as string) === (vehicle.id as string));
+    if (setup.world.schemaVersion === WORLD_SCHEMA_VERSION && source?.kind === "vehicle"
+      && source.borrowSource === "consentingAdultNpc") interactables.push({ id: borrowId(vehicle), type: "borrowPoint",
+        zoneId: null, state: "idle", actorId: null, progress: 0 });
+  }
+
+  if (new Set(interactables.map(item => item.id)).size !== interactables.length) invalidSetup("duplicate derived interactable id");
+
   // The first chase tick is reached by a step, so it is at least 1 even with zero countdown/intro.
   const chaseStartTick = Math.max(1, ticks(tuning.timing.countdownMs + tuning.timing.introMs));
   const match: MatchRecord = {
@@ -249,12 +274,20 @@ export function createInitialState(setup: SimulationSetup): SimulationState {
     robber,
     robberMemory,
     vehicles,
+    lifts: new Map(),
+    parkedVehicleMotion: new Map(),
+    borrowClaims: new Map(),
     police,
     interactables,
     rng,
     nextEventId: 1,
     pendingEvents: [],
   };
+  for (const vehicle of vehicles) if (vehicle.type === "lift") {
+    const memory = initializeLift(world, vehicle);
+    if (memory) internal.lifts.set(vehicle.id, memory);
+    else vehicle.availability = "unavailable";
+  }
   const handle = Object.freeze(Object.create(null)) as SimulationState;
   internals.set(handle, internal);
   return handle;

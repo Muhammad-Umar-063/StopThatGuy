@@ -128,7 +128,7 @@ function checkStructure(input: unknown, add: Add): boolean {
     return false;
   }
   keys(input, ["schemaVersion", "worldVersion", "sectors", "nodes", "edges", "junctions", "colliders", "zones", "spawns", "routes", "cameraObstructions"], "$");
-  if (input.schemaVersion !== WORLD_SCHEMA_VERSION) bad("$.schemaVersion", `must be ${WORLD_SCHEMA_VERSION}`);
+  if (input.schemaVersion !== 1 && input.schemaVersion !== WORLD_SCHEMA_VERSION) bad("$.schemaVersion", `must be legacy 1 or ${WORLD_SCHEMA_VERSION}`);
   if (typeof input.worldVersion !== "string" || !VERSION_LABEL.test(input.worldVersion)) bad("$.worldVersion", "must be 1–32 of [A-Za-z0-9._-]");
 
   items("sectors", (o, path, id) => {
@@ -187,7 +187,12 @@ function checkStructure(input: unknown, add: Add): boolean {
   });
   items("spawns", (o, path, id) => {
     const vehicle = o.kind === "vehicle";
-    keys(o, vehicle ? ["id", "kind", "placement", "vehicleType", "access"] : ["id", "kind", "placement"], path, id);
+    const marked = "borrowSource" in o;
+    keys(o, vehicle ? ["id", "kind", "placement", "vehicleType", "access", ...(marked ? ["borrowSource"] : [])] : ["id", "kind", "placement"], path, id);
+    if (marked && (input.schemaVersion !== WORLD_SCHEMA_VERSION || !vehicle || o.access !== "borrowable"
+      || !["bicycle", "scooter"].includes(o.vehicleType as string) || o.borrowSource !== "consentingAdultNpc")) {
+      bad(`${path}.borrowSource`, "requires schema 2, a borrowable bicycle/scooter and consentingAdultNpc", id);
+    }
     enumValue(o.kind, SPAWN_KINDS, `${path}.kind`, id);
     const p = o.placement;
     if (!isObj(p)) return bad(`${path}.placement`, "must be an object", id);
