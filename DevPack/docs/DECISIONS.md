@@ -359,3 +359,7 @@ independent authority/contract review. Future workers retain manual-only Git.
 ## 24 November 2026 — batch5 integration accepted
 
 User authorized root to review, commit and merge locally, then prepare the next work environment; user pushes. Accepted combined code `3eb758c813fe392bad3d1fd7cff32541bddd4244` integrates T021–T024 and reviewed assembly fixes. No new dependency versions; world schema2/city2/configprovisional5 and optional predictionv1 remain as approved. Software fallback uses conservative decorative culling/LOD and no MSAA; smoke measures actual elapsed FPS with unchanged minimum5. All browser coverage completed with the documented unchanged built-chase/touch retries; no physical-device acceptance claimed. Root takeover ends after setup; future workers retain no-commit/no-merge/no-push rules.
+
+## 24 November 2026 — batch6 setup
+
+Prepared T025–T028 following the established four-chat workflow. Exact disjoint leases and dependency seams are recorded in BATCH_6_PLAN and BATCH_6_INTERFACES after independent scope review. A owns sabotage/step/state; B transport UI/bootstrap/actors; C props/catalog/scene; D reconnect/transport/checkpoint and canonical coordination. Existing15-second visible/vulnerable grace policy is retained; A/D cooperate on transport retention and input/checkpoint fencing, B on disconnected-actor visibility. Separate worktrees/dependencies/ports are verified. Start D before A/B/C; actual identities remain unregistered until launch. No task implementation or future Git authorization is implied by setup. User pushes main.

@@ -28,10 +28,10 @@ One chat is the coordinator/integrator. It alone updates tasks/board.json, ACTIV
 
 ## Codex chat coordination
 
-Current assignment: batch5 T021–T024; D/T024 is sole coordinator after launch.
-T020 is accepted; A vehicle authority, B prediction, C riding animation and D touch
+Current assignment: batch6 T025–T028; D/T028 is sole coordinator after launch.
+T021–T024 are accepted. A sabotage, B transport feedback, C props and D reconnect
 can develop in parallel. Cross-task assembly waits for reviewed integration.
-Read canonical MAIN docs/PARALLEL_WORK.md, coordination/BATCH_5.md and ACTIVE_WORK.
+Read canonical MAIN docs/PARALLEL_WORK.md, coordination/BATCH_6.md, BATCH_6_INTERFACES.md and ACTIVE_WORK.
 Old worktree coordination copies and old mailbox completion states are historical.
 Exact pregranted leases need no duplicate approval. Use verified direct task messages
 and replies authorized by the launch prompt, or single-writer mailboxes when tools

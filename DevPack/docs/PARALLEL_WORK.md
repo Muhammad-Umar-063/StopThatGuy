@@ -1,23 +1,11 @@
-# Four-chat workflow — batch 5
+# Four-chat workflow — batch 6
 
-Accepted T020 code: `512a520e8ae33bbce4f3afd8244742b788d3833f`. Current plan: coordination/BATCH_5.md,
-BATCH_5_PLAN.json, BATCH_5_SETUP.md and ACTIVE_WORK.md in canonical MAIN.
-T021/A vehicles; T022/B prediction; T023/C riding animation; T024/D touch+coordination.
-Start D first, then all four can develop their owned modules concurrently. Final
-cross-task assembly requires sequential reviewed integration; do not copy uncommitted
-work. Dependency/checkpoint/capture boundaries are described in the plan and prompts.
+Read canonical MAIN coordination/BATCH_6.md, BATCH_6_PLAN.json, BATCH_6_INTERFACES.md, BATCH_6_SETUP.md and ACTIVE_WORK.md. Accepted batch5 code is their baseline. T025/A sabotage, T026/B transport feedback, T027/C props, T028/D reconnect + coordination.
 
-Each chat uses its own absolute .worktrees/Txxx/DevPack cwd, branch and node_modules.
-One VS Code window does not bind chats to folders. Verify actual root/branch/HEAD/status.
-Only D updates canonical main tracking. Exact pregranted scopes need no new approval;
-new shared changes require a recorded exclusive lease plus compatibility review.
-User-pasted launch prompts authorize routine messages/replies. File mailboxes are
-fallback only and cannot wake idle chats. Actual permissions remain tool-enforced.
+Start D first, then all four may develop owned modules concurrently. Each chat uses its own absolute .worktrees/Txxx/DevPack cwd, branch and node_modules. One VS Code window does not bind a chat to a folder. Verify actual Git state and accepted ancestry. No copying uncommitted sibling code; final assembly needs reviewed integration.
 
-Use batch5/run-browser.sh for all Chrome gates and check smoke; this shares the
-same running-process lock as batch4. Never reserve slots in advance or kill other
-processes. Interactive launchers use own ports; acceptance retains fixed legacy ports.
-No client .env URL overrides. Worker code stays uncommitted and in_review until the
-user authorizes integration. Root's completed integration/setup grant is scoped.
+D alone updates canonical main tracking and records exact new leases/compatibility decisions. Pregranted scopes need no new approval. Routine messages and replies are authorized by launch prompts; verify identities. File mailboxes are fallback and cannot wake idle chats. Tool-level permissions remain enforced.
 
-Historical batch4 workflow is archived under coordination/archive/.
+Use batch6/run-browser.sh for all browser/check-smoke gates. It shares the existing global running-process lock. No future reservations or killing others' processes. Interactive launchers use assigned ports with process-scoped URLs; no persistent client env overrides. Fixed-port acceptance runners remain serialized.
+
+Worker code stays uncommitted and in_review until a later user-authorized integration. Root's completed integration/setup grant is scoped. Historical batch5 workflow is archived under coordination/archive/.

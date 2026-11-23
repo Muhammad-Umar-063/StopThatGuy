@@ -1437,83 +1437,158 @@
       "id": "T025",
       "title": "Authoritative sabotage and protection",
       "lane": "A",
-      "status": "planned",
+      "status": "ready",
       "depends_on": [
         "T021"
       ],
-      "owner": null,
-      "branch": null,
-      "base_commit": null,
+      "owner": "Chat A (Codex; pending verified launch)",
+      "branch": "task/T025-sabotage",
+      "base_commit": "fa4058824e45a10ec6958df00ec314b513be5f06",
       "write_paths": [
-        "packages/simulation/src/sabotage/"
+        "packages/simulation/src/sabotage/",
+        "packages/simulation/src/state.ts",
+        "packages/simulation/src/step.ts",
+        "packages/simulation/src/simulation.ts",
+        "packages/shared/src/config.ts",
+        "packages/simulation/test/sabotage.test.ts",
+        "apps/server/src/rooms/test/sabotage.test.mjs",
+        "tests/batch6-sabotage.test.ts",
+        "tests/integration/batch6/sabotage/",
+        "coordination/handoffs/T025.md"
       ],
       "integration_commit": null,
-      "evidence": [],
-      "blocker": null
+      "evidence": [
+        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started."
+      ],
+      "blocker": null,
+      "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T025/DevPack",
+      "chat_id": null,
+      "host": null,
+      "coordination_status": "ready"
     },
     {
       "id": "T026",
       "title": "Transport interaction presentation",
       "lane": "B",
-      "status": "planned",
+      "status": "ready",
       "depends_on": [
         "T018",
         "T021",
         "T023"
       ],
-      "owner": null,
-      "branch": null,
-      "base_commit": null,
+      "owner": "Chat B (Codex; pending verified launch)",
+      "branch": "task/T026-transport-feedback",
+      "base_commit": "fa4058824e45a10ec6958df00ec314b513be5f06",
       "write_paths": [
         "apps/client/src/ui/interactions/",
-        "apps/client/src/presentation/vehicles/"
+        "apps/client/src/presentation/vehicles/",
+        "apps/client/src/bootstrap/app.ts",
+        "apps/client/src/bootstrap/app.css",
+        "apps/client/src/bootstrap/README.md",
+        "apps/client/src/bootstrap/premium-ui.json",
+        "apps/client/index.html",
+        "apps/client/src/render/city/actors.ts",
+        "tests/batch6-interactions.test.ts",
+        "tests/integration/batch6/interactions/",
+        "coordination/handoffs/T026.md"
       ],
       "integration_commit": null,
-      "evidence": [],
-      "blocker": null
+      "evidence": [
+        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started."
+      ],
+      "blocker": null,
+      "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T026/DevPack",
+      "chat_id": null,
+      "host": null,
+      "coordination_status": "ready"
     },
     {
       "id": "T027",
       "title": "City prop kit and obstacle presentation",
       "lane": "C",
-      "status": "planned",
+      "status": "ready",
       "depends_on": [
         "T016",
         "T019",
         "T023"
       ],
-      "owner": null,
-      "branch": null,
-      "base_commit": null,
+      "owner": "Chat C (Codex; pending verified launch)",
+      "branch": "task/T027-city-props",
+      "base_commit": "fa4058824e45a10ec6958df00ec314b513be5f06",
       "write_paths": [
         "apps/client/src/render/props/",
         "apps/client/public/assets/props/",
-        "assets/manifest-props.json"
+        "assets-source/props/",
+        "assets/manifest-props.json",
+        "apps/client/src/render/assets/catalog.ts",
+        "apps/client/src/render/city/scene.ts",
+        "apps/client/src/render/city/README.md",
+        "scripts/validate-data.ts",
+        "scripts/assets/workflow.test.ts",
+        "tests/batch6-props.test.ts",
+        "tests/integration/batch6/props/",
+        "coordination/handoffs/T027.md",
+        "assets/catalog.json",
+        "assets/licenses/props/"
       ],
       "integration_commit": null,
-      "evidence": [],
-      "blocker": null
+      "evidence": [
+        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started."
+      ],
+      "blocker": null,
+      "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T027/DevPack",
+      "chat_id": null,
+      "host": null,
+      "coordination_status": "ready"
     },
     {
       "id": "T028",
       "title": "Reconnect, forfeit and room cleanup",
       "lane": "D",
-      "status": "planned",
+      "status": "ready",
       "depends_on": [
         "T020",
         "T022"
       ],
-      "owner": null,
-      "branch": null,
-      "base_commit": null,
+      "owner": "Chat D (Codex; pending verified launch)",
+      "branch": "task/T028-reconnect",
+      "base_commit": "fa4058824e45a10ec6958df00ec314b513be5f06",
       "write_paths": [
-        "apps/server/src/rooms/",
+        "apps/server/src/adapters/match-simulation.ts",
+        "apps/server/src/bootstrap/main.ts",
         "apps/client/src/network/",
-        "tests/integration/reconnect/"
+        "packages/simulation/src/results/departure.ts",
+        "package.json",
+        "package-lock.json",
+        "apps/client/package.json",
+        "apps/server/package.json",
+        "tests/batch6-reconnect.test.ts",
+        "tests/integration/reconnect/",
+        "coordination/handoffs/T028.md",
+        "apps/server/src/rooms/game-room.ts",
+        "apps/server/src/rooms/index.ts",
+        "apps/server/src/rooms/room-directory.ts",
+        "apps/server/src/rooms/README.md",
+        "apps/server/src/rooms/test/bootstrap.test.mjs",
+        "apps/server/src/rooms/test/capture.test.mjs",
+        "apps/server/src/rooms/test/input.test.mjs",
+        "apps/server/src/rooms/test/lifecycle.test.mjs",
+        "apps/server/src/rooms/test/vehicles.test.mjs",
+        "apps/server/src/rooms/test/reconnect.test.mjs",
+        "apps/server/src/rooms/test/cleanup.test.mjs",
+        "packages/simulation/src/index.ts",
+        "apps/server/src/validation/player-input.ts",
+        "packages/simulation/src/prediction/server.ts"
       ],
       "integration_commit": null,
-      "evidence": [],
-      "blocker": null
+      "evidence": [
+        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started."
+      ],
+      "blocker": null,
+      "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T028/DevPack",
+      "chat_id": null,
+      "host": null,
+      "coordination_status": "ready"
     },
     {
       "id": "T029",

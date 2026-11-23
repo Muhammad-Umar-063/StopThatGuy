@@ -2,7 +2,7 @@
 
 Working title. Version 1.0 · 16 November 2026.
 
-This workspace contains the 3D multiplayer browser chase game, specifications, task board and collaboration records. T020 connects the real server, authored Lisbon routes, keyboard controls, camera, characters, HUD and capture/escape results into a playable test build. City scenery is provisional; vehicle authority, prediction, riding animation and Android touch controls are the next tasks. Nothing is deployed. User-requested launch prompts live in `coordination/prompts/`; current setup is `coordination/BATCH_5_SETUP.md`.
+This workspace contains the 3D multiplayer browser chase game, specifications, task board and collaboration records. T020 connects the real server, authored Lisbon routes, keyboard controls, camera, characters, HUD and capture/escape results into a playable test build. City scenery is provisional; vehicle authority, prediction, riding animation and Android touch controls are the next tasks. Nothing is deployed. User-requested launch prompts live in `coordination/prompts/`; current setup is `coordination/BATCH_6_SETUP.md`.
 
 ## Local development
 
@@ -14,14 +14,14 @@ PORT=2620 npm run dev:server  # matches the normal client endpoint; http://local
 npm run dev:client     # Vite dev server: http://localhost:5173/ (run in a second terminal)
 ```
 
-Enter a nickname, choose Practice or Create Room, ready up and start. For multiplayer, join the room code from another tab. Arrows move/turn, Shift sprints, F attempts capture and Escape opens the menu. See `apps/client/src/bootstrap/README.md`. For parallel development use the matching task launchers in `coordination/BATCH_5_SETUP.md`, which pair each client and server port.
+Enter a nickname, choose Practice or Create Room, ready up and start. For multiplayer, join the room code from another tab. Arrows move/turn, Shift sprints, F attempts capture, E mounts/interacts with available transport and Escape opens the menu. Android landscape has equivalent touch controls. See `apps/client/src/bootstrap/README.md`. For parallel development use the matching task launchers in `coordination/BATCH_6_SETUP.md`, which pair each client and server port.
 
 Workspaces: `apps/client` (Vite + Babylon.js), `apps/server` (Colyseus), `packages/shared` (contracts, config and validation, imported by both apps), `packages/simulation` (the fixed-step authoritative simulation, which is pure TypeScript) plus `packages/world` (the authored street graph), and `packages/test-support` (deterministic test fixtures, for development only). In dev, typecheck and tests, workspace packages are used directly from their TypeScript source through the `stopthatguy-source` export condition, so no prior build is needed. Production builds use the compiled `packages/*/dist`; `npm run build` compiles shared, world, simulation, then the apps.
 
 | Command | Purpose |
 |---|---|
 | `npm run check` | **The required check:** `typecheck`, `build`, `test`, `validate`, `smoke`, in that order. Run it before every handoff; CI runs the same command. |
-| `npm run test:browser` | Full keyboard/lobby/network/HUD, asset/camera/environment/character/vehicle and actual online chase acceptance; needs installed Chrome. CI runs this after the required check. |
+| `npm run test:browser` | Full keyboard/lobby/network/HUD, asset/camera/environment/character/vehicle and actual online chase, touch, vehicle authority, prediction and riding acceptance; needs installed Chrome. CI runs this after the required check. |
 | `npm run typecheck` | `tsc --noEmit` for every workspace plus `scripts/` and `tests/` |
 | `npm test` | Contract validation, fixture consistency and simulation tests (Node test runner via tsx). The compiled-package test is skipped until `npm run build` has run. |
 | `npm run build` | `packages/shared/dist`, `packages/world/dist`, `packages/simulation/dist`, then the client bundle → `apps/client/dist/` and the server JavaScript → `apps/server/dist/` |
@@ -32,7 +32,7 @@ Workspaces: `apps/client` (Vite + Babylon.js), `apps/server` (Colyseus), `packag
 
 Configuration: the server reads `PORT` (library default 2567); the normal app defaults to server port 2620, so use the explicit command above. Set `VITE_SERVER_URL` at dev/build time for a different endpoint; changing a preview server environment does not rewrite built code. To override it, copy `apps/server/.env.example` to `apps/server/.env`; `.env` files are Git-ignored. Vite uses port 5173 and picks the next free port if that one is taken; check its terminal output for the actual URL.
 
-During parallel work, run every Chrome gate (including check smoke) through `bash /home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch5/run-browser.sh <command>` to avoid competing browser runs.
+During parallel work, run every Chrome gate (including check smoke) through `bash /home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch6/run-browser.sh <command>` to avoid competing browser runs.
 
 Expected warnings: npm 11 reports that the install scripts for `esbuild` and `msgpackr-extract` are not approved. Neither is needed: esbuild's platform binary installs as an optional package, and msgpackr falls back to its JavaScript implementation. The Vite build also warns that the Babylon.js chunk exceeds 500 kB; bundle budgets are tracked by later performance tasks.
 
@@ -87,6 +87,6 @@ Full 3D, third-person browser game; fictional robbery in a condensed Lisbon neig
 
 Forty-eight tasks are reviewable work packages, not forty-eight prompts or equal-duration units. Revisions create new tasks; they do not silently expand completed tasks. The earlier 6–10 week estimate is provisional; Android support and actual asset availability must be reassessed after the first visual/device test.
 
-## First action
+## Current work
 
-T001–T003 are complete. T004 (validation and integration tooling) is implemented and awaiting the user's review and manual commit; see [coordination/handoffs/](coordination/handoffs/). The full verification workflow, CI and troubleshooting are in [TESTING.md](docs/TESTING.md#local-verification-workflow). Agents leave changes uncommitted (see AGENTS.md "Git workflow"). Check [board.json](tasks/board.json) for the current status before starting work.
+T001–T024 are integrated and accepted. T025–T028 are prepared for parallel implementation; start D/T028 first. Use the launch prompts in coordination/prompts/ and the exact worktree assignments in coordination/BATCH_6.md. Agents leave changes uncommitted; the user pushes after separately authorized integration. See tasks/board.json for live status and coordination/integration/BATCH_5.md for evidence and limits.
