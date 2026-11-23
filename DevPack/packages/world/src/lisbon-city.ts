@@ -105,7 +105,7 @@ const spawns: Spawn[] = [
   { ...spawn("city-sp-bike-west", E.bank.out, 38, 0), kind: "vehicle", vehicleType: "bicycle", access: "public" },
   { ...spawn("city-sp-bike-east", E.bank.out, 38, 2), kind: "vehicle", vehicleType: "bicycle", access: "public" },
   { ...spawn("city-sp-shop-bike", E.marketCentral.out, 30, 2), kind: "vehicle", vehicleType: "bicycle", access: "shop" },
-  { ...spawn("city-sp-scooter", E.marketCentral.out, 45, 2), kind: "vehicle", vehicleType: "scooter", access: "borrowable" },
+  { ...spawn("city-sp-scooter", E.marketCentral.out, 45, 2), kind: "vehicle", vehicleType: "scooter", access: "borrowable", borrowSource: "consentingAdultNpc" },
   { ...spawn("city-sp-lift", E.marketWestA.out, 25, 1), kind: "vehicle", vehicleType: "lift", access: "public" },
   { ...spawn("city-sp-police-baixa", E.riverWest.out, 50, 1), kind: "police" },
   { ...spawn("city-sp-police-hill", E.marketWestA.out, 40, 1), kind: "police" },
@@ -114,7 +114,7 @@ const spawns: Spawn[] = [
 export const LISBON_CITY_IDS = freeze({ sectors: S, nodes: N, edges: E, zones: Z, routes: R });
 /** Distinct gameplay map. Existing server and street renderer intentionally continue using first-street-1. */
 export const LISBON_CITY_WORLD: WorldData = freeze<WorldData>({
-  schemaVersion: WORLD_SCHEMA_VERSION, worldVersion: "lisbon-city-1",
+  schemaVersion: WORLD_SCHEMA_VERSION, worldVersion: "lisbon-city-2",
   sectors: ["Arco courtyards", "Bank square and shops", "Ribeira quays", "Elevador block", "Banco hill", "Alfama lanes"]
     .map((label, i) => ({ id: sectors[i]!, label })),
   nodes, edges, junctions: cityJunctions(edges), colliders, spawns,

@@ -182,7 +182,7 @@ test("public simulation loads the new city/version in practice and six-player mo
     const participants = Array.from({ length: count }, (_, i) => ({ playerId: brandId<PlayerId>(`city-player-${i}`), nickname: `Player ${i}`, joinOrder: i }));
     const setup = createFixtureSimulationSetup({ world, participants, mode: count === 1 ? "practice" : "normal" });
     const sim = createSimulation(), state = sim.createInitialState(setup), initial = sim.readSerializableState(state);
-    assert.equal(initial.match.versions.worldVersion, "lisbon-city-1");
+    assert.equal(initial.match.versions.worldVersion, "lisbon-city-2");
     assert.ok(world.routes.some(r => r.kind === "robberEscape" && r.id === initial.match.robberRouteId));
     for (let tick = 1; tick <= 900; tick++) {
       sim.step(state, participants.map(p => ({ playerId: p.playerId, sequence: tick, ...held, actions: [] })), dtMs);

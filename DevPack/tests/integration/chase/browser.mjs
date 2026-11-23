@@ -67,7 +67,7 @@ try{
   await until('chase',async()=>{const s=await host.snapshot();if(['failed','disconnected'].includes(s.view.connection.state))throw new Error(JSON.stringify(s.view.connection));return s.view.phase==='chase';});
   pass('keyboard create/join/ready/start with two independent server sessions; countdown and intro accepted');
   const initial=await host.snapshot(),localId=initial.view.localPlayer.id;
-  assert.equal(initial.snapshot.match.versions.worldVersion,'lisbon-city-1');assert.ok(initial.view.actions);assert.ok(initial.view.robber);
+  assert.equal(initial.snapshot.match.versions.worldVersion,'lisbon-city-2');assert.ok(initial.view.actions);assert.ok(initial.view.robber);
   await shot(host,'chase-start');
   await tabTo(host,'renderCanvas');await key(host,'Escape','Escape',27);assert.equal(await host.evaluate('document.activeElement.id'),'resume');
   await key(host,'ArrowDown','ArrowDown',40);assert.equal(await host.evaluate('document.activeElement.id'),'reduced-motion');await enter(host);assert.equal((await host.snapshot()).view.settings.reducedEffects,true);

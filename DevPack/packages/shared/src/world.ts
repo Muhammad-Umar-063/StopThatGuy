@@ -8,7 +8,7 @@ import type { TravelMode, VehicleAccess, VehicleType } from "./states.js";
  * Distances in meters; positions follow the convention in geometry.ts.
  */
 export interface WorldData {
-  /** Must equal WORLD_SCHEMA_VERSION. */
+  /** Current WORLD_SCHEMA_VERSION, or legacy 1 only when no spawn has a borrowSource field. */
   schemaVersion: number;
   /** Map content version label; part of VersionInfo. */
   worldVersion: string;
@@ -112,7 +112,9 @@ export interface RoutePlacement {
 
 export type Spawn =
   | { id: SpawnId; kind: "player" | "robber" | "police"; placement: RoutePlacement }
-  | { id: SpawnId; kind: "vehicle"; placement: RoutePlacement; vehicleType: VehicleType; access: VehicleAccess };
+  | { id: SpawnId; kind: "vehicle"; placement: RoutePlacement; vehicleType: VehicleType; access: VehicleAccess;
+      /** Schema 2 only, for borrowable bicycles/scooters. Identifies the source, not an NPC render entity. */
+      borrowSource?: "consentingAdultNpc" };
 
 /** Authored edge sequence; consecutive edges must connect (edge[i].to === edge[i + 1].from). */
 export type AuthoredRoute =

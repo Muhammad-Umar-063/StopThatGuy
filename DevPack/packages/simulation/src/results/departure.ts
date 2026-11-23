@@ -1,4 +1,5 @@
 import type { PlayerId } from "@stopthatguy/shared";
+import { releaseVehicle } from "../interactions/vehicles.js";
 import { cancelCapture } from "../capture/capture.js";
 import { toInternal, type SimulationState } from "../state.js";
 
@@ -6,6 +7,7 @@ import { toInternal, type SimulationState } from "../state.js";
 export function forfeitPlayer(state: SimulationState, playerId: PlayerId): void {
   const s = toInternal(state), player = s.playersById.get(playerId);
   if (!player) throw new RangeError(`unknown player ${playerId}`);
+  releaseVehicle(s, player);
   player.connection = "left";
   player.participation = "forfeit";
   player.ready = false;

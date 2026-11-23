@@ -39,7 +39,7 @@ function checkRoute(w: WorldData, r: AuthoredRoute): void {
 }
 
 test("distinct, frozen, registered six-block city preserves the exact first-street data", () => {
-  assert.equal(world.worldVersion, "lisbon-city-1");
+  assert.equal(world.worldVersion, "lisbon-city-2");
   assert.equal(world.sectors.length, 6);
   assert.equal(Math.max(...world.nodes.map(n => n.position.x)), 300);
   assert.equal(Math.max(...world.nodes.map(n => n.position.z)), 200);
@@ -48,7 +48,8 @@ test("distinct, frozen, registered six-block city preserves the exact first-stre
   const frozen = (value: unknown): boolean => value === null || typeof value !== "object" || Object.isFrozen(value) && Object.values(value).every(frozen);
   assert.ok(frozen(world));
   assert.deepEqual(JSON.parse(JSON.stringify(world)), world);
-  assert.equal(createHash("sha256").update(JSON.stringify(FIRST_STREET_WORLD)).digest("hex"), "7d80fd00fb5f6ce43d3ef309bcb22006db6da783aa3a728a3db9961c88cb7599");
+  // Schema migration changes the format version only; retain the original content fingerprint.
+  assert.equal(createHash("sha256").update(JSON.stringify({ ...FIRST_STREET_WORLD, schemaVersion: 1 })).digest("hex"), "7d80fd00fb5f6ce43d3ef309bcb22006db6da783aa3a728a3db9961c88cb7599");
   const report = validateWorldData(world);
   assert.equal(report.ok, true, JSON.stringify(report.issues));
   assert.deepEqual(report.issues, []);

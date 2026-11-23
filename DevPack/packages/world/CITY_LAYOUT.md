@@ -1,6 +1,6 @@
 # Lisbon city gameplay graph — T016
 
-`LISBON_CITY_WORLD` / `LISBON_CITY_IDS` export **lisbon-city-1**, schema 1. The map
+`LISBON_CITY_WORLD` / `LISBON_CITY_IDS` export **lisbon-city-2**, schema 2. The map
 is an adapted, fictional Baixa/Alfama district: six blocks, 300 m east–west by
 200 m north–south, ground heights 0–18 m. It is gameplay data with authoritative
 collision proxies, not finished city art. `FIRST_STREET_WORLD` and
@@ -118,3 +118,5 @@ After reviewed manual integration:
 
 No shared schema, protocol, dependency, lockfile, engine, bootstrap or simulation
 implementation changes are included in T016.
+
+The existing borrowable scooter identifies a `consentingAdultNpc` source in schema 2. The source grants a server-timed exchange through the existing Borrow interaction; this static marker does not supply NPC artwork or animation. Legacy schema 1 maps remain readable only without borrowSource fields.
