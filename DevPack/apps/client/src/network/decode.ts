@@ -3,7 +3,7 @@ import {
   DEDUCTION_REASONS, INTERACTABLE_STATES, INTERACTABLE_TYPES, LOCOMOTION_STATES, MATCH_MODES, MATCH_PHASES,
   NO_WINNER_REASONS, PARTICIPATION_STATES, POLICE_STATES, PROTOCOL_LIMITS, ROBBER_AI_STATES, ROBBER_LOCOMOTION,
   VEHICLE_ACCESS, VEHICLE_AVAILABILITY, VEHICLE_TYPES, versionMismatches,
-  type AuthoritativeSnapshot, type GameEvent, type ServerMessage, type VersionInfo, type RoomErrorCode,
+  type AuthoritativeSnapshot, type ServerSnapshot, type GameEvent, type ServerMessage, type VersionInfo, type RoomErrorCode,
 } from '@stopthatguy/shared';
 
 export class NetworkFailure extends Error {
@@ -47,17 +47,35 @@ const snapshot = shape({
   interactables: list(shape({ id: text, type: oneOf(INTERACTABLE_TYPES), zoneId: nullable(text), state: oneOf(INTERACTABLE_STATES), actorId: nullable(text), progress: (v) => positive(v) && (v as number) <= 1 })),
 } satisfies Record<keyof AuthoritativeSnapshot, Check>);
 
-export function decodeSnapshot(raw: unknown, expected: VersionInfo, localId: string): AuthoritativeSnapshot {
+const directional: Check = (v) => record(v) && (v.kind === 'none'
+  || v.kind === 'laneChange' && integer(v.toLaneIndex)
+  || v.kind === 'turn' && text(v.junctionId) && text(v.toEdgeId) && nullable(text)(v.label)
+    && (v.earlyBuffer === undefined || v.earlyBuffer === false));
+const interact: Check = (v) => v === null || record(v) && typeof v.kind === 'string' && (
+  ['mount', 'dismount', 'boardLift', 'exitLift'].includes(v.kind) && text(v.vehicleId)
+  || ['borrow', 'theft'].includes(v.kind) && text(v.interactableId));
+const cue = shape({ playerId: text, robberVisible: bool, legalActions: shape({
+  left: directional, right: directional, canSprint: bool, canCapture: bool, canSabotage: bool, interact,
+}) });
+
+export function decodeSnapshot(raw: unknown, expected: VersionInfo, localId: string): ServerSnapshot {
   if (typeof raw !== 'string' || raw.length > 262144) throw new NetworkFailure('invalidRequest');
   let value: unknown;
   try { value = JSON.parse(raw); } catch { throw new NetworkFailure('invalidRequest'); }
   if (!boundedTree(value) || !snapshot(value)) throw new NetworkFailure('invalidRequest');
-  const decoded = value as AuthoritativeSnapshot;
+  const decoded = value as ServerSnapshot;
   if (versionMismatches(expected, decoded.match.versions).length) throw new NetworkFailure('versionMismatch');
   const ids = new Set(decoded.players.map((p) => p.id));
   if (ids.size !== decoded.players.length || !ids.has(localId as never) || (decoded.match.hostId !== null && !ids.has(decoded.match.hostId))) throw new NetworkFailure('invalidRequest');
   for (const collection of [decoded.vehicles, decoded.police, decoded.interactables]) {
     if (new Set(collection.map((entity) => entity.id)).size !== collection.length) throw new NetworkFailure('invalidRequest');
+  }
+  if (decoded.chaseCues !== undefined) {
+    if (!list(cue, 6)(decoded.chaseCues) || new Set(decoded.chaseCues.map(c => c.playerId)).size !== decoded.chaseCues.length
+      || decoded.chaseCues.some(c => !ids.has(c.playerId) || decoded.match.phase !== 'chase'
+        || !decoded.players.some(p => p.id === c.playerId && p.connection === 'connected' && p.participation === 'active'))) {
+      throw new NetworkFailure('invalidRequest');
+    }
   }
   return decoded;
 }

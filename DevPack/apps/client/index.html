@@ -1,19 +1,29 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Stop That Guy!</title>
-    <link rel="icon" href="data:," />
-    <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1f24; color: #f2f2f2; font-family: system-ui, sans-serif; }
-      #renderCanvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
-      #status { position: fixed; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 6px; background: rgb(0 0 0 / 0.55); font-size: 14px; }
-    </style>
-  </head>
-  <body>
-    <canvas id="renderCanvas" aria-label="Game view"></canvas>
-    <div id="status" role="status">Starting renderer…</div>
-    <script type="module" src="/src/bootstrap/main.ts"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
+  <title>Stop That Guy!</title><link rel="icon" href="data:," />
+</head>
+<body>
+  <canvas id="renderCanvas" tabindex="0" aria-label="Chase view. Arrow keys move and turn, Shift sprints, F attempts capture, Escape opens the menu." hidden></canvas>
+  <main id="lobby" hidden></main>
+  <section id="loading" class="stg-lobby" aria-labelledby="loading-title"><div class="lobby-panel">
+    <p class="lobby-place">Lisbon · Baixa / Alfama</p><h1 id="loading-title">A chase through Lisbon.</h1>
+    <p id="loading-text" role="status">Starting the city…</p><div class="lobby-actions"><button id="retry-assets" type="button" class="primary" hidden>Retry loading</button><button id="leave-loading" type="button">Leave room</button></div>
+  </div></section>
+  <div id="hud" hidden></div><button id="open-menu" type="button" hidden>Menu · Esc</button>
+  <p id="capture-feedback" role="status" aria-live="polite"></p>
+  <dialog id="chase-menu" class="stg-lobby chase-dialog" aria-labelledby="menu-title">
+    <p class="lobby-place">Chase menu</p><h1 id="menu-title">Catch your breath.</h1><p>The online chase keeps moving while this menu is open.</p>
+    <div class="lobby-actions stack"><button id="resume" type="button" class="primary">Resume chase</button><button id="reduced-motion" type="button" aria-pressed="false">Reduce camera motion</button><button id="quality" type="button">Graphics: medium</button><button id="leave-game" type="button">Leave room</button></div>
+    <p class="field-help">↑ Move · ↓ Brake · ← → Turn or change lane · Shift Sprint · F Capture</p>
+  </dialog>
+  <dialog id="chase-result" class="stg-lobby chase-dialog" aria-labelledby="result-title" aria-describedby="result-description">
+    <p class="lobby-place">Chase result</p><h1 id="result-title">The chase has ended.</h1><p id="result-description"></p><p id="rematch-help" class="field-help"></p><p id="result-error" role="alert"></p>
+    <div class="lobby-actions"><button id="rematch" type="button" class="primary">Return to lobby</button><button id="leave-result" type="button">Leave room</button></div>
+  </dialog>
+  <p id="status">Starting renderer…</p>
+  <script type="module" src="/src/bootstrap/main.ts"></script>
+</body>
 </html>

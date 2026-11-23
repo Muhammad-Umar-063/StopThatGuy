@@ -43,7 +43,7 @@ async function cleanup() {
 }
 const timeout = setTimeout(() => { console.error('Network browser acceptance exceeded 120 seconds'); void cleanup().finally(() => process.exit(1)); }, 120000);
 try {
-  const server = start(process.execPath, dev ? ['--import', 'tsx', '--conditions=stopthatguy-source', 'apps/server/src/bootstrap/main.ts'] : ['apps/server/dist/bootstrap/main.js'], { ...process.env, PORT: '2614' });
+  const server = start(process.execPath, dev ? ['--import', 'tsx', '--conditions=stopthatguy-source', 'apps/server/src/bootstrap/first-street.ts'] : ['apps/server/dist/bootstrap/first-street.js'], { ...process.env, PORT: '2614' });
   await until('owned server listening', async () => {
     if (server.child.exitCode !== null) throw new Error(server.tail.join(''));
     if (!server.tail.join('').includes('[server] Colyseus listening on ws://localhost:2614')) return false;

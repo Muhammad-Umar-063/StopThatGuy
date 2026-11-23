@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { Client } from '@colyseus/sdk';
-import { FIRST_STREET_WORLD } from '@stopthatguy/world';
+import { LISBON_CITY_WORLD } from '@stopthatguy/world';
 import { DEFAULT_TUNING } from '@stopthatguy/shared';
 import { checkSnapshotConsistency } from '@stopthatguy/test-support';
 
@@ -41,7 +41,7 @@ test('production bootstrap serves the authored world to independent real clients
       try { const response = await fetch(`${endpoint}/health`); return response.ok ? response.json() : null; }
       catch { return null; }
     }, 'health');
-    assert.equal(health.worldVersion, FIRST_STREET_WORLD.worldVersion);
+    assert.equal(health.worldVersion, LISBON_CITY_WORLD.worldVersion);
     const versions = { protocolVersion: health.protocolVersion, configVersion: health.configVersion, worldVersion: health.worldVersion };
     let roomCode;
     for (let i = 0; i < 2; i++) {
@@ -65,8 +65,8 @@ test('production bootstrap serves the authored world to independent real clients
     await until(() => peers.every((p) => snapshot(p).match.phase === 'countdown'), 'countdown');
     for (const peer of peers) {
       const state = snapshot(peer);
-      assert.equal(state.match.versions.worldVersion, FIRST_STREET_WORLD.worldVersion);
-      assert.deepEqual(checkSnapshotConsistency(state, FIRST_STREET_WORLD, DEFAULT_TUNING), []);
+      assert.equal(state.match.versions.worldVersion, LISBON_CITY_WORLD.worldVersion);
+      assert.deepEqual(checkSnapshotConsistency(state, LISBON_CITY_WORLD, DEFAULT_TUNING), []);
       assert.ok(state.players.every((p) => p.route !== null), 'authored spawns enter simulation');
     }
   } finally {
