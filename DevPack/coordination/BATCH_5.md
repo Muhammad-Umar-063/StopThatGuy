@@ -1,3 +1,5 @@
+> Batch5 closed: T021–T024 accepted at `3eb758c813fe392bad3d1fd7cff32541bddd4244`. All leases released. Earlier pending/blocked notes below are historical; see integration/BATCH_5.md for combined acceptance and limits.
+
 # Batch 5 — T021–T024
 
 Setup verified ready; see BATCH_5_SETUP.

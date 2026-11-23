@@ -48,3 +48,7 @@
 - Added a browser smoke check of the built server (`/health` versions) and the built client (renderer starts, frames advance, no console errors) in headless Chrome, with bounded timeouts and cleanup limited to the processes it started.
 - Added world-data validation with 22 deliberately invalid samples, an asset-manifest validation skeleton with an explicitly empty development manifest, fixture adapters (`createFixtureUiAdapter`, `createFixtureSimulationSetup`) and cross-package boundary tests.
 - Added GitHub Actions CI at the repository root, the clean-checkout workflow in TESTING.md, and the user's manual-commit rule in AGENTS.md and DECISIONS.md.
+
+## 24 November 2026 — T021–T024 integrated
+
+Authoritative transport/borrowing/lifts, bounded movement presentation, vehicle rider animations and keyboard/touch controls are assembled in the normal online app. Reviewed body-clearance, actor lifecycle and software-rendering fixes are included. Check512 tests and all browser gate coverage accepted with documented Chrome timeout/retry. See coordination/integration/BATCH_5.md; scenery and target-device performance remain provisional.

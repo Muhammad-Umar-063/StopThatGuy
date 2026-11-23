@@ -355,3 +355,7 @@ assembly, shared smoke diagnostics/fixes, tests and canonical tracking. Preserve
 worker changes and prior failures. Feature commits are checkpoints, not acceptance;
 combine on an integration branch and advance main only after required checks and
 independent authority/contract review. Future workers retain manual-only Git.
+
+## 24 November 2026 — batch5 integration accepted
+
+User authorized root to review, commit and merge locally, then prepare the next work environment; user pushes. Accepted combined code `3eb758c813fe392bad3d1fd7cff32541bddd4244` integrates T021–T024 and reviewed assembly fixes. No new dependency versions; world schema2/city2/configprovisional5 and optional predictionv1 remain as approved. Software fallback uses conservative decorative culling/LOD and no MSAA; smoke measures actual elapsed FPS with unchanged minimum5. All browser coverage completed with the documented unchanged built-chase/touch retries; no physical-device acceptance claimed. Root takeover ends after setup; future workers retain no-commit/no-merge/no-push rules.
