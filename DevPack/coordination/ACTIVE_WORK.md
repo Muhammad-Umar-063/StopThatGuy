@@ -1,93 +1,117 @@
-# Batch 4 — T017–T019 accepted; T020 in review
+# Batch 5 — T021–T024 ready, not launched
 
-Accepted code: `642e89ac1934bf8c35749df32c090d5be786503e`. Root completed the user's authorized local
-integration on 19 November 2026; the user pushes main. See integration/BATCH_4.md.
-T017 capture/results, T018 HUD and T019 transport art are done; all their leases
-are released. Historical scopes are in archive/BATCH_4_PRE_INTEGRATION_ACTIVE_WORK.md.
-Their worker handoffs/mailboxes are pre-integration snapshots, not current blockers.
+Accepted code: `512a520e8ae33bbce4f3afd8244742b788d3833f`; T001–T020 done. T020 acceptance: integration/T020.md.
+Root owns setup until this operation finishes, then D/T024 is sole coordinator.
+All task trees contain accepted code and will be fast-forwarded to the documentation
+setup commit before launch. Old worktrees/branches are preserved. No feature started.
 
-## T020 — Chat D — in_review, uncommitted implementation
+Exact paths below are PREGRANTED only in the named task checkout. Use them without
+asking twice. Shared contract/config/version changes still need D's compatibility
+review before implementation. BATCH_5_PLAN.json is the machine-readable matching map.
 
-Coordinator/implementer: local chat `01a1ea31-eab3-7e02-a75c-948fa0e4986c`.
-Checkout: `/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack`.
-Branch: `task/T020-online-chase`, fast-forwarded to accepted main with these records.
-Read current MAIN AGENTS/DECISIONS/PARALLEL_WORK/BATCH_4/board on resume. Build before
-using production outputs in the updated checkout. No dependency version changed.
+## T021 — Chat A — ready
 
-Pregranted implementation paths, relative to DevPack in T020 only:
+Checkout: `/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack`
+Branch: `task/T021-vehicles`
 
-- `apps/client/src/bootstrap/`
-- `apps/server/src/bootstrap/`
-- `apps/client/src/render/city/`
-- `tests/integration/chase/`
-- `coordination/handoffs/T020.md`
+- `packages/simulation/src/vehicles/`
+- `packages/simulation/src/interactions/`
+- `packages/simulation/src/state.ts`
+- `packages/simulation/src/step.ts`
+- `packages/simulation/src/simulation.ts`
+- `packages/simulation/src/results/departure.ts`
+- `packages/simulation/src/movement/road.ts`
+- `packages/simulation/src/movement/kernel.ts`
+- `packages/shared/src/config.ts`
+- `packages/simulation/test/vehicles.test.ts`
+- `packages/simulation/test/interactions.test.ts`
+- `apps/server/src/rooms/test/vehicles.test.mjs`
+- `tests/batch5-vehicles.test.ts`
+- `tests/integration/batch5/vehicles/`
+- `coordination/handoffs/T021.md`
 
-D owns canonical main coordination/board/decisions. Record exact additional leases
-before editing other integration paths, including network/shared contracts and
-build/test wiring. Released prior leases do not automatically grant all paths.
-Assembly/API notes and pending gates: BATCH_4_INTEGRATION.md. Live legal-action and
-visibility sources must be genuine; no fabricated authoritative capture cues.
-Capture attempt progress is not the same as canCapture start readiness.
+## T022 — Chat B — ready
 
-## Coordination and tests
+Checkout: `/home/umar/Downloads/StopThatGuy/.worktrees/T022/DevPack`
+Branch: `task/T022-prediction`
 
-Use verified direct messages or batch-4 single-writer mailboxes. No duplicate approval
-relay for recorded grants. Files do not wake idle chats. Actual OS/network access
-remains separate. Every Chrome gate (including check smoke) uses:
-`bash /home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch4/run-browser.sh <command>`.
-Only running processes hold the lock; no advance reservation or polling loop.
+- `apps/client/src/presentation/`
+- `apps/client/src/network/adapter.ts`
+- `apps/client/src/network/decode.ts`
+- `apps/client/src/network/prediction.test.ts`
+- `apps/server/src/adapters/match-simulation.ts`
+- `packages/shared/src/prediction.ts`
+- `packages/shared/src/presentation.ts`
+- `packages/shared/src/index.ts`
+- `packages/simulation/src/prediction/`
+- `packages/simulation/src/index.ts`
+- `packages/simulation/src/movement/index.ts`
+- `packages/simulation/package.json`
+- `apps/client/package.json`
+- `package-lock.json`
+- `tests/batch5-prediction.test.ts`
+- `tests/integration/batch5/prediction/`
+- `coordination/handoffs/T022.md`
 
-Future feature work stays uncommitted unless the user authorizes otherwise. T020
-requires reviewed integration before being marked done. No
-further task has started, and no local integration result means the MVP is finished.
+## T023 — Chat C — ready
 
-Resume verified 19 November: clean T020 HEAD `57f0b4241d00dcd1bf4dd598811bd95de0be12a2`; all dependency integration commits are ancestors. Implementation started; acceptance pending.
+Checkout: `/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack`
+Branch: `task/T023-riding-animation`
 
-## T020-INTEGRATION-001 — exclusive integration leases
+- `apps/client/src/render/animation/`
+- `apps/client/src/render/characters/animation.ts`
+- `apps/client/src/render/characters/character.ts`
+- `apps/client/src/render/characters/characters.test.mjs`
+- `apps/client/src/render/characters/README.md`
+- `apps/client/src/render/characters/EVIDENCE.md`
+- `assets-source/characters/`
+- `apps/client/public/assets/characters/`
+- `assets/manifest-characters.json`
+- `tests/batch5-riding.test.ts`
+- `tests/integration/batch5/riding/`
+- `coordination/handoffs/T023.md`
 
-Recorded by sole coordinator D before implementation on 19 November. Owner Chat D/T020; checkout `/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack` only. No worker remains active on these files. No Git permission or main game-code writes.
+## T024 — Chat D — ready
 
-- `packages/shared/src/presentation.ts` — Add optional server-derived atomic chase cue snapshot extension; no authority inputs or tuning change.
-- `packages/shared/src/index.ts` — Export presentation extension types.
-- `packages/simulation/src/index.ts` — Export existing pure volume intersection helper for server LOS; no rule changes.
-- `apps/server/src/adapters/match-simulation.ts` — Attach same-tick legal actions and authored-collider torso LOS to server snapshot.
-- `apps/client/src/network/decode.ts` — Validate optional additive cues and player binding.
-- `apps/client/src/network/adapter.ts` — Bind accepted server cues to exact decoded snapshot for existing HUD.
-- `apps/client/index.html` — Normal app DOM/accessible shell entry replacing smoke-only layout.
-- `apps/client/package.json` — Declare existing @stopthatguy/world runtime workspace dependency only.
-- `package-lock.json` — Reflect that existing workspace dependency; no package/version changes.
-- `package.json` — Register nested chase integration tests and browser dev/built gates.
-- `DESIGN.md` — Document existing lobby/HUD design and T020 shell token owners; no rebrand.
+Checkout: `/home/umar/Downloads/StopThatGuy/.worktrees/T024/DevPack`
+Branch: `task/T024-touch-controls`
 
-## T020-INTEGRATION-002 — bootstrap regression migration
+- `apps/client/src/input/touch/`
+- `apps/client/src/input/composite/`
+- `apps/client/src/ui/touch/`
+- `apps/client/src/bootstrap/app.ts`
+- `apps/client/src/bootstrap/app.css`
+- `apps/client/src/bootstrap/README.md`
+- `apps/client/index.html`
+- `apps/client/src/render/city/scene.ts`
+- `apps/client/src/render/city/README.md`
+- `package.json`
+- `tests/batch5-touch.test.ts`
+- `tests/integration/batch5/touch/`
+- `coordination/handoffs/T024.md`
 
-Exclusive owner D/T020 in `/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack`, recorded before edits.
-- `apps/client/src/network/browser/acceptance.mjs` — Keep first-street transport regression on explicit regression bootstrap after normal entry migrates to city.
-- `apps/server/src/rooms/test/bootstrap.test.mjs` — Expect LISBON_CITY_WORLD from normal production bootstrap; preserve consistency assertions.
+## Scope boundaries
 
-## T020-INTEGRATION-003 — reproducible acceptance composition
+A's config/kernel/step/departure scope covers vehicle authority and required capture
+compatibility only; tune/version through D. B's server/shared/index/decoder/manifest
+scope covers a reviewed minimal prediction checkpoint and existing simulation
+workspace dependency/export wiring only; no unrelated event/entity or version edits.
+C's character/source/manifest scope covers actual riding/interaction animation and
+source-consistent exports, preserving foot assets and licenses. D's bootstrap/scene
+scope is touch plus reviewed cross-task hooks, not copying uncommitted B/C modules.
+D owns root test registration, MAIN board/claims/decisions/registry. B owns lockfile
+and client manifest; any additional use requires recorded exclusive transfer.
 
-Exclusive owner D/T020 in `/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack`, recorded before edits.
-- `apps/server/src/rooms/index.ts` — Optional trusted server seed source for reproducible real-browser authored-city acceptance; production uses crypto randomInt. Never accept seed from client.
-- `apps/server/src/rooms/game-room.ts` — Receive trusted server seed source at composition; no config/world/movement changes and no input overrides.
+Unlisted shared entities/events/versions/world data remain reserved. D grants exact
+requester/checkout/paths and records compatibility review first. D may approve routine
+scope-preserving requests without a user relay. OS access/costs/destruction/product
+expansion/Git authorization are separate. No self-approval or conflicting leases.
 
-## T020-INTEGRATION-004 — terminal input race
+Coordination: BATCH_5.md. Mailboxes: .worktrees/coordination/batch5/Txxx. Single-writer
+status/requests belong to each worker; decisions and canonical tracking belong to D.
+Direct routine messages/replies are authorized by launch prompts when tools work.
+Files do not wake idle chats. No advance browser reservations; use shared process flock.
 
-Extends the existing exclusive D/T020 lease for `apps/client/src/network/adapter.ts`
-in `/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack` only. Record before edit:
-late held-input `wrongPhase` rejection at an authoritative terminal boundary must
-clear queued input without claiming success or displaying a failed room/rematch
-request. Other validation and room-command failures remain visible. Add owned
-integration/browser regressions and obtain independent state-boundary review.
-
-## T020 acceptance handoff — 19 November 2026
-
-T020 is `in_review`, not done. Mandatory check passed 448 tests/build/typecheck/validate
-and smoke (7 FPS software rendering). Final dev/built real keyboard capture, peer result,
-same-rule practice escape, rematch, failure/retry and cleanup passed with clean console.
-Existing browser coverage passed collectively; the original full command stopped on a
-built-vehicle CDP timeout, and that unchanged component passed targeted retry.
-Independent contract/state review: no blocking findings. Provisional scenery and physical
-device performance limits remain documented. All implementation is uncommitted in T020.
-Handoff: `/home/umar/Downloads/StopThatGuy/.worktrees/T020/DevPack/coordination/handoffs/T020.md`.
-All exact leases above remain held pending manual review/integration; no new task started.
+Workers leave changes uncommitted and report in_review after focused and mandatory
+checks. Combined wiring waits for reviewed authorized integration; done requires
+actual accepted main commit. Root's setup authorization is not future Git permission.

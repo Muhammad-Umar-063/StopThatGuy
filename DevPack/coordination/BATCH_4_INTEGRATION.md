@@ -1,5 +1,8 @@
 # Batch 4 assembly and acceptance checklist
 
+Superseded status23 November: T020 accepted on main512a520; see integration/T020.md.
+Current work is batch5. The notes below retain the implementation/review history.
+
 Current integration status (19 November): T017–T019 are accepted on main; see
 integration/BATCH_4.md. T020 is now `in_review`, implemented and tested in its assigned
 checkout with no commit or integration. Current evidence: the T020 checkout

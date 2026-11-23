@@ -1,4 +1,7 @@
-# Batch 4 — T017–T019 accepted; T020 ready
+# Batch 4 — historical setup
+
+T020 was accepted on 23 November 2026; see integration/T020.md. Current assignments
+are in BATCH_5.md and ACTIVE_WORK.md. The remaining notes preserve batch-4 history.
 
 Accepted code: `642e89ac1934bf8c35749df32c090d5be786503e`. T017–T019 were reviewed, committed and merged
 locally under the user's explicit authorization; combined verification passed.

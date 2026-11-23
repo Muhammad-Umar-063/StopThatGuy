@@ -2,7 +2,7 @@
 
 Working title. Version 1.0 · 16 November 2026.
 
-This pack is the source of truth for developing a 3D multiplayer browser chase game with Claude and ChatGPT. It contains specifications, decisions, task definitions, and collaboration records. It contains **no implementation prompts**. T001 added the npm workspace toolchain, a temporary Babylon.js renderer smoke scene and an empty Colyseus server; T002 added the shared contracts and test fixtures; T003 added the fixed-step simulation foundation. **No gameplay rules are implemented yet** and nothing is deployed.
+This workspace contains the 3D multiplayer browser chase game, specifications, task board and collaboration records. T020 connects the real server, authored Lisbon routes, keyboard controls, camera, characters, HUD and capture/escape results into a playable test build. City scenery is provisional; vehicle authority, prediction, riding animation and Android touch controls are the next tasks. Nothing is deployed. User-requested launch prompts live in `coordination/prompts/`; current setup is `coordination/BATCH_5_SETUP.md`.
 
 ## Local development
 
@@ -10,18 +10,18 @@ Verified on Linux with Node.js 24.22.0 and npm 11.19.1. `package.json` requires 
 
 ```bash
 npm ci                 # install exactly what package-lock.json pins
-npm run dev:server     # Colyseus server: ws://localhost:2567, health check http://localhost:2567/health
+PORT=2620 npm run dev:server  # matches the normal client endpoint; http://localhost:2620/health
 npm run dev:client     # Vite dev server: http://localhost:5173/ (run in a second terminal)
 ```
 
-The client currently shows a temporary smoke scene (a moving sphere) to prove the renderer starts. It does not connect to the server yet; that arrives with T014. The server has no room types yet (T006).
+Enter a nickname, choose Practice or Create Room, ready up and start. For multiplayer, join the room code from another tab. Arrows move/turn, Shift sprints, F attempts capture and Escape opens the menu. See `apps/client/src/bootstrap/README.md`. For parallel development use the matching task launchers in `coordination/BATCH_5_SETUP.md`, which pair each client and server port.
 
 Workspaces: `apps/client` (Vite + Babylon.js), `apps/server` (Colyseus), `packages/shared` (contracts, config and validation, imported by both apps), `packages/simulation` (the fixed-step authoritative simulation, which is pure TypeScript) plus `packages/world` (the authored street graph), and `packages/test-support` (deterministic test fixtures, for development only). In dev, typecheck and tests, workspace packages are used directly from their TypeScript source through the `stopthatguy-source` export condition, so no prior build is needed. Production builds use the compiled `packages/*/dist`; `npm run build` compiles shared, world, simulation, then the apps.
 
 | Command | Purpose |
 |---|---|
 | `npm run check` | **The required check:** `typecheck`, `build`, `test`, `validate`, `smoke`, in that order. Run it before every handoff; CI runs the same command. |
-| `npm run test:browser` | Keyboard and asset dev/built browser acceptance; needs installed Chrome. CI runs this after the required check. |
+| `npm run test:browser` | Full keyboard/lobby/network/HUD, asset/camera/environment/character/vehicle and actual online chase acceptance; needs installed Chrome. CI runs this after the required check. |
 | `npm run typecheck` | `tsc --noEmit` for every workspace plus `scripts/` and `tests/` |
 | `npm test` | Contract validation, fixture consistency and simulation tests (Node test runner via tsx). The compiled-package test is skipped until `npm run build` has run. |
 | `npm run build` | `packages/shared/dist`, `packages/world/dist`, `packages/simulation/dist`, then the client bundle → `apps/client/dist/` and the server JavaScript → `apps/server/dist/` |
@@ -30,7 +30,9 @@ Workspaces: `apps/client` (Vite + Babylon.js), `apps/server` (Colyseus), `packag
 | `npm run start:server` | Run the built server (after `npm run build`) |
 | `npm run preview:client` | Serve the built client at http://localhost:4173/ |
 
-Configuration: the server reads `PORT` (default 2567). To override it, copy `apps/server/.env.example` to `apps/server/.env`; `.env` files are Git-ignored. Vite uses port 5173 and picks the next free port if that one is taken; check its terminal output for the actual URL.
+Configuration: the server reads `PORT` (library default 2567); the normal app defaults to server port 2620, so use the explicit command above. Set `VITE_SERVER_URL` at dev/build time for a different endpoint; changing a preview server environment does not rewrite built code. To override it, copy `apps/server/.env.example` to `apps/server/.env`; `.env` files are Git-ignored. Vite uses port 5173 and picks the next free port if that one is taken; check its terminal output for the actual URL.
+
+During parallel work, run every Chrome gate (including check smoke) through `bash /home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch5/run-browser.sh <command>` to avoid competing browser runs.
 
 Expected warnings: npm 11 reports that the install scripts for `esbuild` and `msgpackr-extract` are not approved. Neither is needed: esbuild's platform binary installs as an optional package, and msgpackr falls back to its JavaScript implementation. The Vite build also warns that the Babylon.js chunk exceeds 500 kB; bundle budgets are tracked by later performance tasks.
 

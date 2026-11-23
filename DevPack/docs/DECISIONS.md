@@ -301,7 +301,7 @@ changes to merge; it remains a subsequent implementation task. No push authorize
 
 Accepted code 642e89ac1934bf8c35749df32c090d5be786503e: capture/results, HUD and transport art merged
 without conflicts; 439 combined check tests plus two integration regressions,
-typecheck and full browser gates passed. Protocol2/config provisional-4 migration
+typecheck and full browser gates passed. Protocol 2/config provisional-4 migration
 is accepted. Exact evidence/limits: coordination/integration/BATCH_4.md. Root
 fast-forwards the clean T020 branch to accepted main as part of this authorized
 local merge; D may resume T020 with its existing implementation scope. This starts
@@ -329,3 +329,19 @@ User explicitly authorizes root to commit and merge T020 locally, then prepare
 T021–T024 worktrees and prompts. User will push main. Root owns serial review,
 integration and setup tracking for this operation; preserve D's existing records.
 Future feature tasks remain uncommitted unless separately authorized.
+
+### 23 November 2026 — Accepted T020 and prepared batch5
+
+T020 accepted at 512a520 after 448-test check retry plus complete browser acceptance.
+One main smoke run under concurrent setup load failed 2 FPS; unchanged retry 6 FPS
+passed the minimum 5 threshold. This is software rendering evidence, not device
+performance acceptance. Normal app now has real playable chase; provisional scenery,
+vehicle authority/prediction/riding/touch remain T021–T024/later work.
+
+Prepared four isolated worktrees/dependencies and one VS Code workspace. D/T024
+coordinates exact preleases and shared contract proposals. A owns simulation, B
+network/prediction boundaries, C character/riding visuals, D touch/bootstrap/scene
+wiring. Final cross-task assembly is sequential after reviewed integration. No
+automatic future Git writes, new dependencies/physics or protocol change approved.
+Interactive local launchers pair client/server ports 2621–2624 without persistent
+client env overrides, preserving fixed 2620 chase acceptance. User pushes main.

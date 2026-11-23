@@ -1,0 +1,136 @@
+{
+  "batch": 5,
+  "prepared": "2026-11-23",
+  "code_baseline": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+  "state": "ready",
+  "coordinator": "T024",
+  "main_root": "/home/umar/Downloads/StopThatGuy/DevPack",
+  "git_policy": "Feature workers leave changes uncommitted; no pushes. Setup/integration only authorized for root.",
+  "tasks": [
+    {
+      "id": "T021",
+      "role": "A",
+      "title": "Authoritative vehicles, borrowing and lift",
+      "branch": "task/T021-vehicles",
+      "cwd": "/home/umar/Downloads/StopThatGuy/.worktrees/T021/DevPack",
+      "base_commit": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+      "write_paths": [
+        "packages/simulation/src/vehicles/",
+        "packages/simulation/src/interactions/",
+        "packages/simulation/src/state.ts",
+        "packages/simulation/src/step.ts",
+        "packages/simulation/src/simulation.ts",
+        "packages/simulation/src/results/departure.ts",
+        "packages/simulation/src/movement/road.ts",
+        "packages/simulation/src/movement/kernel.ts",
+        "packages/shared/src/config.ts",
+        "packages/simulation/test/vehicles.test.ts",
+        "packages/simulation/test/interactions.test.ts",
+        "apps/server/src/rooms/test/vehicles.test.mjs",
+        "tests/batch5-vehicles.test.ts",
+        "tests/integration/batch5/vehicles/",
+        "coordination/handoffs/T021.md"
+      ],
+      "ports": {
+        "server": 2621,
+        "vite": 5221,
+        "keyboard": 5421,
+        "assets": 5521
+      },
+      "chat_id": null
+    },
+    {
+      "id": "T022",
+      "role": "B",
+      "title": "Prediction, reconciliation and interpolation",
+      "branch": "task/T022-prediction",
+      "cwd": "/home/umar/Downloads/StopThatGuy/.worktrees/T022/DevPack",
+      "base_commit": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+      "write_paths": [
+        "apps/client/src/presentation/",
+        "apps/client/src/network/adapter.ts",
+        "apps/client/src/network/decode.ts",
+        "apps/client/src/network/prediction.test.ts",
+        "apps/server/src/adapters/match-simulation.ts",
+        "packages/shared/src/prediction.ts",
+        "packages/shared/src/presentation.ts",
+        "packages/shared/src/index.ts",
+        "packages/simulation/src/prediction/",
+        "packages/simulation/src/index.ts",
+        "packages/simulation/src/movement/index.ts",
+        "packages/simulation/package.json",
+        "apps/client/package.json",
+        "package-lock.json",
+        "tests/batch5-prediction.test.ts",
+        "tests/integration/batch5/prediction/",
+        "coordination/handoffs/T022.md"
+      ],
+      "ports": {
+        "server": 2622,
+        "vite": 5222,
+        "keyboard": 5422,
+        "assets": 5522
+      },
+      "chat_id": null
+    },
+    {
+      "id": "T023",
+      "role": "C",
+      "title": "Vehicle riding and interaction animation",
+      "branch": "task/T023-riding-animation",
+      "cwd": "/home/umar/Downloads/StopThatGuy/.worktrees/T023/DevPack",
+      "base_commit": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+      "write_paths": [
+        "apps/client/src/render/animation/",
+        "apps/client/src/render/characters/animation.ts",
+        "apps/client/src/render/characters/character.ts",
+        "apps/client/src/render/characters/characters.test.mjs",
+        "apps/client/src/render/characters/README.md",
+        "apps/client/src/render/characters/EVIDENCE.md",
+        "assets-source/characters/",
+        "apps/client/public/assets/characters/",
+        "assets/manifest-characters.json",
+        "tests/batch5-riding.test.ts",
+        "tests/integration/batch5/riding/",
+        "coordination/handoffs/T023.md"
+      ],
+      "ports": {
+        "server": 2623,
+        "vite": 5223,
+        "keyboard": 5423,
+        "assets": 5523
+      },
+      "chat_id": null
+    },
+    {
+      "id": "T024",
+      "role": "D",
+      "title": "Android touch controls and coordination",
+      "branch": "task/T024-touch-controls",
+      "cwd": "/home/umar/Downloads/StopThatGuy/.worktrees/T024/DevPack",
+      "base_commit": "512a520e8ae33bbce4f3afd8244742b788d3833f",
+      "write_paths": [
+        "apps/client/src/input/touch/",
+        "apps/client/src/input/composite/",
+        "apps/client/src/ui/touch/",
+        "apps/client/src/bootstrap/app.ts",
+        "apps/client/src/bootstrap/app.css",
+        "apps/client/src/bootstrap/README.md",
+        "apps/client/index.html",
+        "apps/client/src/render/city/scene.ts",
+        "apps/client/src/render/city/README.md",
+        "package.json",
+        "tests/batch5-touch.test.ts",
+        "tests/integration/batch5/touch/",
+        "coordination/handoffs/T024.md"
+      ],
+      "ports": {
+        "server": 2624,
+        "vite": 5224,
+        "keyboard": 5424,
+        "assets": 5524
+      },
+      "chat_id": null
+    }
+  ]
+}
