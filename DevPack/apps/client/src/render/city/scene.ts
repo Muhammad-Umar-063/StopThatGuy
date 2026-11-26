@@ -10,6 +10,7 @@ import { createCityEnvironment } from './environment.js';
 import type { PresentationFrame } from '../../presentation/index.js';
 import { createCityActors } from './actors.js';
 import { spawnPose } from './layout.js';
+import { loadCityProps } from '../props/props.js';
 
 export async function loadCityScene(engine: Engine, world: WorldData, signal: AbortSignal) {
   const scene=new Scene(engine), camera=createAutomaticCamera(scene,world);
@@ -20,6 +21,7 @@ export async function loadCityScene(engine: Engine, world: WorldData, signal: Ab
   try {
     const kit=await loadVisualAsset(scene,'environment.lisbon-kit',{signal});
     const environment=createCityEnvironment(scene,world,kit.container);
+    const props=await loadCityProps(scene,world,{signal});
     const characters=await Promise.all(Array.from({length:6},()=>loadCharacter(scene,'player',{signal})));
     const robber=await loadCharacter(scene,'robber',{signal});
     const vehicleSpawns=world.spawns.filter(s=>s.kind==='vehicle');
@@ -46,14 +48,14 @@ export async function loadCityScene(engine: Engine, world: WorldData, signal: Ab
     function render(dt:number,presentation:PresentationFrame|null=null){
       const started=performance.now();
       const local=snapshot?.players.find(p=>p.id===localId), subject=local&&presentation?.local?{...local,pose:presentation.local.pose,route:presentation.local.route}:local??initial;
-      camera.update(subject,dt);environment.update(camera.camera.position,quality as 'low'|'medium');
+      camera.update(subject,dt);environment.update(camera.camera.position,quality as 'low'|'medium');props.update(camera.camera.position,quality as 'low'|'medium');
       const distance=(p:{x:number;y:number;z:number})=>Math.hypot(p.x-camera.camera.position.x,p.y-camera.camera.position.y,p.z-camera.camera.position.z);
       actors.render(dt,snapshot,localId,presentation,distance,initial.pose);
       updateMs=performance.now()-started;
       const beforeRender=performance.now();scene.render();renderMs=performance.now()-beforeRender;frames++;
     }
     return {update,render,inspect:()=>({frames,quality,software,environment,meshes:scene.meshes.length,materials:scene.materials.length,textures:scene.textures.length,
-      actors:actors.inspect(),timing:{updateMs,renderMs,activeMeshes:scene.getActiveMeshes().length,indices:scene.getActiveIndices()},camera:camera.camera.position.asArray(),cameraTarget:camera.camera.getTarget().asArray(),characters:characters.length,vehicles:vehicles.length}),
+      props:props.inspect(),actors:actors.inspect(),timing:{updateMs,renderMs,activeMeshes:scene.getActiveMeshes().length,indices:scene.getActiveIndices()},camera:camera.camera.position.asArray(),cameraTarget:camera.camera.getTarget().asArray(),characters:characters.length,vehicles:vehicles.length}),
       dispose(){signal.removeEventListener('abort',abort);actors.dispose();scene.dispose();}};
   } catch(error){signal.removeEventListener('abort',abort);scene.dispose();throw error;}
 }

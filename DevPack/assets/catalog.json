@@ -28,5 +28,9 @@
   "vehicle.lift": {
     "runtimePath": "assets/vehicles/lift.glb",
     "label": "Original lift — transport art, user review pending"
+  },
+  "props.lisbon-street": {
+    "runtimePath": "assets/props/lisbon-street.glb",
+    "label": "Original Lisbon street props and foot wayfinding — visual only, user review pending"
   }
 }

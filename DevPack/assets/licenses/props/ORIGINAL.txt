@@ -1,0 +1,12 @@
+Stop That Guy! original city props — 26 November 2026
+Identifier: LicenseRef-Project-Original
+
+Original AI-assisted parametric geometry, vertex palette and geometric wayfinding
+pictograms/lettering authored by Chat C (Codex). Reuses original project surface
+primitives in assets-source/vehicles/geometry.mjs without modifying them.
+No external model, texture, font or generative-media service is included.
+
+The project owner may use, modify and redistribute these sources and exported
+models in the game and development artifacts. Attribution is not required.
+This scoped permission does not assert exclusive copyright over AI-assisted
+material or grant rights to external candidates.
