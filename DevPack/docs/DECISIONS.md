@@ -363,3 +363,62 @@ User authorized root to review, commit and merge locally, then prepare the next 
 ## 24 November 2026 — batch6 setup
 
 Prepared T025–T028 following the established four-chat workflow. Exact disjoint leases and dependency seams are recorded in BATCH_6_PLAN and BATCH_6_INTERFACES after independent scope review. A owns sabotage/step/state; B transport UI/bootstrap/actors; C props/catalog/scene; D reconnect/transport/checkpoint and canonical coordination. Existing15-second visible/vulnerable grace policy is retained; A/D cooperate on transport retention and input/checkpoint fencing, B on disconnected-actor visibility. Separate worktrees/dependencies/ports are verified. Start D before A/B/C; actual identities remain unregistered until launch. No task implementation or future Git authorization is implied by setup. User pushes main.
+
+## 24 November 2026 — T028 recovery compatibility review
+
+D/T028 sole coordinator, actual local chat `01a1ea31-eab3-7e02-a75c-948fa0e4986c`,
+registered clean HEAD `a51725ae28903fa45543b3357e2d2fd54d6cc1a9`; all four task
+reservations share that actual setup base and accepted T021–T024 ancestry.
+Independent assistant review approved the minimal additive HTTP recovery boundary:
+`apps/server/src/rooms/index.ts` issues a private 256-bit proof with admission and
+accepts bounded `/rooms/resume`; `game-room.ts` guards both SDK token admission
+paths, rotates the SDK token on drop and retains the original absolute15-second
+deadline through the existing version-checked application `resume` command.
+`apps/client/src/network/transport.ts` retains proof in closure only. No new shared
+wire field/version, dependency or package version. A copied SDK token alone cannot
+reclaim a seat; compromise of the independent proof is outside that guarantee.
+Credentials must never enter snapshots/messages/logs; credential responses no-store.
+Existing clients may still admit/play but do not recover without the new transport.
+
+Exact existing leases remain exclusive: D owns the server room/index/transport,
+input validator, client network prefix, departure/root simulation export and server
+checkpoint reader in T028 only. A owns state/step/simulation hooks in T025; B owns
+bootstrap/actors in T026. Review conditions: generation-bound callbacks, original
+deadline, resume-only input unlock, monotonic accepted-action floor despite sequence
+restart, fresh checkpoints, rematch/cleanup races and no automatic integration.
+Published seam in BATCH_6_INTERFACES. Implementation and independent diff review
+remain in progress; this decision grants no Git writes or acceptance status.
+
+Diff review added immediate proof-checked `POST /rooms/leave` on the existing
+T028 room/index and network leases for explicit leave during recovery. It uses
+the same bounded private request and no-store response. ACK timeout now drops
+the transport to allow recovery, and the client clears stale recovery notices
+and input fences on permanent exit. Existing commands and match protocol remain
+compatible. D recorded exact hook requests in A/B/C decision mailboxes; their
+unlaunched chats were not contacted.
+
+### 26 November 2026 — T025 sabotage tuning and reconnect compatibility
+
+T025 moves to `provisional-6` while retaining protocol 2 and the accepted world.
+The reviewed starting values preserve 1.5 m range, 3 s cooldown and 0.5 s
+disruption. Protection lasts 1.5 s from recovery. A 60° forward half-cone and
+authored line of sight limit target selection. Eligible attempts retain 80% of
+attacker speed. A hit retains 35% of grounded foot speed or 50% of mounted speed.
+Passenger hits preserve the occupied seat and leave lift motion unchanged.
+Effects run in stable join order after movement and before vehicle and capture
+resolution. Disconnected active competitors remain vulnerable and coast with
+neutral input without releasing transport.
+
+T025 owns rule implementation and its exact regression assertion leases.
+T028 owns the local prediction boundary. Existing shove events or authoritative
+cooldown transitions suspend stale prediction while input acknowledgements and
+server authority keep their established meaning. See BATCH_6_INTERFACES and
+T025 decisions REQ-001 and REQ-002. Combined acceptance remains pending reviewed
+integration.
+
+### 26 November 2026 — Batch 6 local integration accepted
+
+The user authorized local commits and integration of T025–T028, with main
+updated only after combined checks. Verified code `640083b2d7f9e29d5490942c7b52adcf3c7edba7` is integrated
+locally. The pre-existing camera acceptance edit remains uncommitted. User
+retains push responsibility. No later task was started.

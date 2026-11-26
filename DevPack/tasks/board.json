@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-11-24",
+  "updated": "2026-11-26",
   "project": "Stop That Guy!",
   "implementation_started": true,
   "status_values": [
@@ -1437,13 +1437,13 @@
       "id": "T025",
       "title": "Authoritative sabotage and protection",
       "lane": "A",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "T021"
       ],
-      "owner": "Chat A (Codex; pending verified launch)",
+      "owner": "Chat A (Codex; verified T025 launch)",
       "branch": "task/T025-sabotage",
-      "base_commit": "fa4058824e45a10ec6958df00ec314b513be5f06",
+      "base_commit": "a51725ae28903fa45543b3357e2d2fd54d6cc1a9",
       "write_paths": [
         "packages/simulation/src/sabotage/",
         "packages/simulation/src/state.ts",
@@ -1454,31 +1454,49 @@
         "apps/server/src/rooms/test/sabotage.test.mjs",
         "tests/batch6-sabotage.test.ts",
         "tests/integration/batch6/sabotage/",
-        "coordination/handoffs/T025.md"
+        "coordination/handoffs/T025.md",
+        "tests/batch5-vehicles.test.ts",
+        "tests/integration/chase/cues.test.ts",
+        "packages/simulation/test/simulation.test.ts"
       ],
-      "integration_commit": null,
+      "integration_commit": "640083b2d7f9e29d5490942c7b52adcf3c7edba7",
       "evidence": [
-        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started."
+        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started.",
+        "2026-11-26: verified fresh T025 user launch, local thread identity, clean assigned branch at a51725ae28903fa45543b3357e2d2fd54d6cc1a9, and accepted batch-5 ancestry. Worker acknowledged the T028 integration seam.",
+        "2026-11-26: D approved REQ-001 with independent compatibility review and one exact additional lease for tests/batch5-vehicles.test.ts, only to migrate its pinned tuning release assertion to provisional-6. T025 exclusive in its own checkout.",
+        "2026-11-26: approved REQ-002 exact changes to legacy tuning and two eligible sabotage assertions after reviewing each existing test. Keep independent fixed-version coverage and all unrelated checks.",
+        "2026-11-26: T025 reported 17 simulation, 2 config/checkpoint, and 5 real independent-client tests passing, including mounted and lift grace retention/vulnerability. Independent worker review reports no blocking findings. Exact authored dev/built runner queued in batch-6 interfaces; browser evidence and final acceptance pending.",
+        "2026-11-26: D inspected T025 browser-dev.json and browser-built.json. Both report four passing authored-map keyboard/two-client checks with zero browser errors. T025 reports both locked commands exited 0 and inspected the dev screenshots. Latest focused totals: 19 simulation, 2 cross-package, 5 socket tests. Project check, built-server socket gate and final handoff pending.",
+        "2026-11-26: D verified final T025 handoff, 14 changes within exact leases, clean diff check and nothing staged. Logs show 538/538 project tests and Chrome smoke at 8.87 FPS, 5/5 source and 5/5 compiled socket tests, and both authored browser reports with four passes and no errors. Worker reports independent review clear. Awaiting user review, manual commit and integration.",
+        "2026-11-26: reviewed feature 35ab9dd accepted in locally verified batch 6 code 640083b. Combined check 574 tests, all browser stages, compiled/live transport recovery and diff check passed. See coordination/integration/BATCH_6.md."
       ],
       "blocker": null,
       "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T025/DevPack",
-      "chat_id": null,
-      "host": null,
-      "coordination_status": "ready"
+      "chat_id": "01a1e9fa-a445-7d90-8f1d-1c33e5e389e5",
+      "host": "local",
+      "coordination_status": "closed",
+      "reservation_verified": {
+        "date": "2026-11-24",
+        "head": "a51725ae28903fa45543b3357e2d2fd54d6cc1a9",
+        "code_baseline": "fa4058824e45a10ec6958df00ec314b513be5f06",
+        "clean_at_registration": true,
+        "accepted_T021_T024_ancestry": true
+      },
+      "handoff": "/home/umar/Downloads/StopThatGuy/.worktrees/T025/DevPack/coordination/handoffs/T025.md"
     },
     {
       "id": "T026",
       "title": "Transport interaction presentation",
       "lane": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "T018",
         "T021",
         "T023"
       ],
-      "owner": "Chat B (Codex; pending verified launch)",
+      "owner": "Chat B (Codex; verified T026 launch)",
       "branch": "task/T026-transport-feedback",
-      "base_commit": "fa4058824e45a10ec6958df00ec314b513be5f06",
+      "base_commit": "a51725ae28903fa45543b3357e2d2fd54d6cc1a9",
       "write_paths": [
         "apps/client/src/ui/interactions/",
         "apps/client/src/presentation/vehicles/",
@@ -1492,29 +1510,44 @@
         "tests/integration/batch6/interactions/",
         "coordination/handoffs/T026.md"
       ],
-      "integration_commit": null,
+      "integration_commit": "640083b2d7f9e29d5490942c7b52adcf3c7edba7",
       "evidence": [
-        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started."
+        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started.",
+        "2026-11-26: verified fresh T026 user launch, local thread identity, clean assigned branch at a51725ae28903fa45543b3357e2d2fd54d6cc1a9, and accepted batch-5 ancestry. Worker acknowledged the T028 integration seam.",
+        "2026-11-26: T026 reports nine focused assertions passing for authority/ACK ambiguity, claimed seats, borrow/cancellation, input validation and retained recovery rendering. Exact fixture runner and flags queued for root registration. First browser run in progress, evidence pending.",
+        "2026-11-26: D inspected passing dev keyboard-borrow (3 checks), dev touch-borrow (3), and dev keyboard-lift (4) fixture browser reports. No browser errors. Explicit lift fixture uses 8 s dwell only in test. T026 reports independent review fixes and two-client/focused results passing. Locked check got busy75, built and authored-city gates pending.",
+        "2026-11-26: D inspected the passing T026 project check log (including Chrome smoke 13.26 FPS) and normal authored-city vehicle log with dev, built and touch passing. T026 reports all 11 new focused tests executed and independent review closed. Status remains in_progress until built fixture and full chase/touch gates finish.",
+        "2026-11-26: D verified full legacy chase dev/built (nine passing checks per mode), touch dev/built (ten each) and refreshed 523-test project check with successful Chrome smoke at 7.78 FPS. The final built fixture matrix and handoff remain pending.",
+        "2026-11-26: D verified the final T026 handoff, 29 changed files inside exact leases, unchanged HEAD, empty index and clean diff check. Final locked project check 523/523, smoke 6.61 FPS. All six fixture browser modes verified; full separate authored-city vehicle, chase and touch gates passed. Interrupted refresh retained as evidence. Awaiting user review, manual commit and integration.",
+        "2026-11-26: reviewed feature 42560da accepted in locally verified batch 6 code 640083b. Combined check 574 tests, all browser stages, compiled/live transport recovery and diff check passed. See coordination/integration/BATCH_6.md."
       ],
       "blocker": null,
       "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T026/DevPack",
-      "chat_id": null,
-      "host": null,
-      "coordination_status": "ready"
+      "chat_id": "01a1ea37-4368-7100-8cd9-6ad2f299df5d",
+      "host": "local",
+      "coordination_status": "closed",
+      "reservation_verified": {
+        "date": "2026-11-24",
+        "head": "a51725ae28903fa45543b3357e2d2fd54d6cc1a9",
+        "code_baseline": "fa4058824e45a10ec6958df00ec314b513be5f06",
+        "clean_at_registration": true,
+        "accepted_T021_T024_ancestry": true
+      },
+      "handoff": "/home/umar/Downloads/StopThatGuy/.worktrees/T026/DevPack/coordination/handoffs/T026.md"
     },
     {
       "id": "T027",
       "title": "City prop kit and obstacle presentation",
       "lane": "C",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "T016",
         "T019",
         "T023"
       ],
-      "owner": "Chat C (Codex; pending verified launch)",
+      "owner": "Chat C (Codex; verified T027 launch)",
       "branch": "task/T027-city-props",
-      "base_commit": "fa4058824e45a10ec6958df00ec314b513be5f06",
+      "base_commit": "a51725ae28903fa45543b3357e2d2fd54d6cc1a9",
       "write_paths": [
         "apps/client/src/render/props/",
         "apps/client/public/assets/props/",
@@ -1531,28 +1564,41 @@
         "assets/catalog.json",
         "assets/licenses/props/"
       ],
-      "integration_commit": null,
+      "integration_commit": "640083b2d7f9e29d5490942c7b52adcf3c7edba7",
       "evidence": [
-        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started."
+        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started.",
+        "2026-11-26: verified fresh T027 user launch, local thread identity, clean assigned branch at a51725ae28903fa45543b3357e2d2fd54d6cc1a9, accepted batch-5 ancestry, and done dependencies.",
+        "2026-11-26: T027 reports five focused GLB placement/lifecycle tests passing after independent review, unchanged scene API with additive inspect().props, and low-quality blocker and foot-only sign preservation. Exact dev/built gate queued. Initial wrong preview corrected, next attempt busy75. Corrected browser acceptance pending.",
+        "2026-11-26: T027 reports six focused and four catalog/provenance tests passing, typecheck/export/ownership/whitespace passing, and preview lifecycle fixes. Initial scene capture exposed a cumulative-counter fixture issue; T027 switched to SceneInstrumentation with budgets unchanged. Corrected captures, lifecycle recheck and full locked gates still pending.",
+        "2026-11-26: D verified final handoff, 24 changed files inside T027 leases, nothing staged, HEAD unchanged and diff check clean. 519/519 locked project tests and smoke pass; dev/built prop reports pass for 16 views each with no errors and real-server chase reports pass nine checks each. Worker inspected actual screenshots and recorded bounded SwiftShader draw/triangle costs, provenance and review clearance. Awaiting user review, manual commit and integration.",
+        "2026-11-26: reviewed feature 6168a8e accepted in locally verified batch 6 code 640083b. Combined check 574 tests, all browser stages, compiled/live transport recovery and diff check passed. See coordination/integration/BATCH_6.md."
       ],
       "blocker": null,
       "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T027/DevPack",
-      "chat_id": null,
-      "host": null,
-      "coordination_status": "ready"
+      "chat_id": "01a1e9fc-6fb5-7000-9099-74cf86ed3055",
+      "host": "local",
+      "coordination_status": "closed",
+      "reservation_verified": {
+        "date": "2026-11-24",
+        "head": "a51725ae28903fa45543b3357e2d2fd54d6cc1a9",
+        "code_baseline": "fa4058824e45a10ec6958df00ec314b513be5f06",
+        "clean_at_registration": true,
+        "accepted_T021_T024_ancestry": true
+      },
+      "handoff": "/home/umar/Downloads/StopThatGuy/.worktrees/T027/DevPack/coordination/handoffs/T027.md"
     },
     {
       "id": "T028",
       "title": "Reconnect, forfeit and room cleanup",
       "lane": "D",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "T020",
         "T022"
       ],
-      "owner": "Chat D (Codex; pending verified launch)",
+      "owner": "Chat D (Codex; verified T028 launch)",
       "branch": "task/T028-reconnect",
-      "base_commit": "fa4058824e45a10ec6958df00ec314b513be5f06",
+      "base_commit": "a51725ae28903fa45543b3357e2d2fd54d6cc1a9",
       "write_paths": [
         "apps/server/src/adapters/match-simulation.ts",
         "apps/server/src/bootstrap/main.ts",
@@ -1580,15 +1626,32 @@
         "apps/server/src/validation/player-input.ts",
         "packages/simulation/src/prediction/server.ts"
       ],
-      "integration_commit": null,
+      "integration_commit": "640083b2d7f9e29d5490942c7b52adcf3c7edba7",
       "evidence": [
-        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started."
+        "2026-11-24: batch6 prepared from accepted batch5; exact disjoint scopes and interfaces recorded. Chat registration and feature implementation not started.",
+        "2026-11-24 D verified runtime CODEX_THREAD_ID, assigned cwd/root/branch, clean HEAD a51725a and accepted T021\u2013T024 ancestry. Sole batch6 coordinator started. Candidate A/B/C chats still idle on prior batch; not launched or registered.",
+        "2026-11-24: 526 tests (0 failed/skipped), build/typecheck/validation and compiled Chrome smoke passed. Real-client grace, explicit leave, restart, rematch and repeated disposal passed. Dev keyboard/browser recovery and expiry passed. Mounted/lift expiry release passed; strict post-step grace retention failed on accepted simulation as expected.",
+        "2026-11-24: normal-app Chromium dev and isolated built gates each passed three checks, with no console exceptions. Combined dev+built runner received SIGTERM after built assertions passed, isolated built exited zero. Screens inspected. git diff --check passed. No staging or Git integration.",
+        "2026-11-26: Real six-client lobby keeps the dropped seat through grace, admits a new identity after expiry, and rejects the expired proof. Locked npm run check passed (527 tests, build/typecheck/validation/Chrome smoke); git diff --check passed. T025/T026 worktrees and chat histories still show no verified launches. Exact temporary file-lease proposal recorded in the T028 handoff, pending explicit approval.",
+        "2026-11-26: verified A/T025 and B/T026 launches and acknowledgement of their T028 assembly hooks. Both retain existing exclusive ownership. Temporary transfer proposal superseded; combined verification waits for reviewed integration.",
+        "2026-11-26: D prepared strict browser assembly checks and reproduced baseline scene reload. Local shove prediction fence passed focused tests (including snapshot-only cooldown updates) and the locked project check (528 tests, zero failures/skips, browser smoke).",
+        "2026-11-26: T025 reached in_review with independently tested standalone transport retention and vulnerability. Actual T028 recovery verification still requires the reviewed integration of T025 and T026.",
+        "2026-11-26: D verified T025, T026 and T027 in_review. All four worktrees have unchanged base, no staged paths, no overlapping changed files and no conflicts by changed path with current main edits. Registered the exact browser aliases and opt-in batch6 browser aggregate in T028 package.json. Existing browser and ordinary gates preserved. New aggregate awaits assembled runner paths.",
+        "2026-11-26: reviewed feature 3ce82df accepted in locally verified batch 6 code 640083b. Combined check 574 tests, all browser stages, compiled/live transport recovery and diff check passed. See coordination/integration/BATCH_6.md."
       ],
       "blocker": null,
       "worktree": "/home/umar/Downloads/StopThatGuy/.worktrees/T028/DevPack",
-      "chat_id": null,
-      "host": null,
-      "coordination_status": "ready"
+      "chat_id": "01a1ea31-eab3-7e02-a75c-948fa0e4986c",
+      "host": "local",
+      "coordination_status": "closed",
+      "reservation_verified": {
+        "date": "2026-11-24",
+        "head": "a51725ae28903fa45543b3357e2d2fd54d6cc1a9",
+        "code_baseline": "fa4058824e45a10ec6958df00ec314b513be5f06",
+        "clean_at_registration": true,
+        "accepted_T021_T024_ancestry": true
+      },
+      "handoff": "/home/umar/Downloads/StopThatGuy/.worktrees/T028/DevPack/coordination/handoffs/T028.md"
     },
     {
       "id": "T029",
@@ -2017,9 +2080,9 @@
     }
   ],
   "browser_gate": {
-    "batch": 5,
-    "wrapper": "/home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch5/run-browser.sh",
+    "batch": 6,
+    "wrapper": "/home/umar/Downloads/StopThatGuy/.worktrees/coordination/batch6/run-browser.sh",
     "policy": "Actual shared flock only; no future priority reservations. Exit 75 means busy; retry after independent work.",
-    "supersedes": "Historical batch3 schedule and batch4 metadata; batch4/batch5 wrappers use the same running-process browser.lock. No future reservations."
+    "supersedes": "Prior batch metadata; wrappers share the actual running-process browser.lock. No future reservations."
   }
 }
