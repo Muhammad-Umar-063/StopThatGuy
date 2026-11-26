@@ -19,6 +19,6 @@ export * from "./movement/index.js";
 
 export { collectRobberDiagnostics, type RobberDiagnostic } from "./robber/robber.js";
 
-export { forfeitPlayer } from "./results/departure.js";
+export { forfeitPlayer, disconnectPlayer, resumePlayer } from "./results/departure.js";
 /** Pure authored-volume query for server presentation LOS; no mutable state access. */
 export { entersVolume as segmentEntersVolume } from "./robber/volume.js";

@@ -1,4 +1,4 @@
-# Room transport (T006 / T014)
+# Room transport (T006 / T014 / T028)
 
 `createRoomLifecycle({ world, tuning? })` composes the `chase` room definition and
 HTTP endpoints for one Colyseus server process. The caller supplies trusted,
@@ -7,7 +7,7 @@ copies these inputs so later caller mutations cannot change a running room.
 
 ## Application integration
 
-The normal bootstrap registers this lifecycle with `FIRST_STREET_WORLD` from
+The normal bootstrap registers this lifecycle with `LISBON_CITY_WORLD` from
 `@stopthatguy/world`. `/health` includes the world version. The server declares
 world and simulation runtime dependencies; SDK/test-support remain development
 only. The workspace lockfile is synchronized and a clean install is verified.
@@ -19,7 +19,7 @@ the authored world; run `npm run build` before the server test suite.
 
 1. POST `/rooms/create` with shared `CreateRoomOptions`, or `/rooms/join` with shared
    `JoinRoomOptions`. Versions must match the configured world/tuning/protocol.
-2. A successful response is `{ reservation, roomCode }`. Immediately pass the
+2. A successful response is `{ reservation, roomCode, resumeProof }`. Immediately pass the
    opaque reservation to `new Client(endpoint).consumeSeatReservation(reservation)`
    using the installed `@colyseus/sdk`. Do not log or share the reservation.
 3. A failed request returns HTTP 4xx and `{ code, message }`, where `code` is a
@@ -35,32 +35,39 @@ the authored world; run `npm run build` before the server test suite.
 Default SDK matchmaking routes are intentionally rejected so every admission
 passes the validated code lookup. The lifecycle validates again when the reserved
 WebSocket arrives. Pending seats count against the six-player capacity. The
-earliest connected player is host; names need not be unique. All connected players,
+initial host is the earliest connected player, and host transfer persists after recovery; names need not be unique. All connected players,
 including the host, must be ready. Normal needs two; practice permits one and uses
 the identical simulation. A start rejected for minimum/readiness conditions uses
 the existing `wrongPhase` command rejection (no shared error-code extension).
 
 The room owns lobby, readiness and host metadata. Simulation owns countdown,
-intro, chase, timeout result and events. A countdown cancels only when the remaining
-connected roster falls below the mode's minimum. Host rematch after results clears
+intro, chase, timeout result and events. A countdown cancels when permanent departures bring the roster below the mode's minimum. Host rematch after results clears
 readiness and creates a fresh simulation on the next start.
 
 ## Boundaries and cleanup
 
 Validated `input` frames now drive the existing pure simulation. The authenticated
 Colyseus session supplies player identity; client timestamps never drive the clock.
-`resume` remains rejected until T028. Departures remove lobby membership, input
-buffers and command budgets immediately. During a match, snapshots project departed players as
-`left`/`forfeit`, and host metadata comes from the connected roster. The existing
-simulation interface has no departure mutation: T028 must add simulation-level
-forfeit/removal before gameplay interactions can rely on that projection.
+An unexpected drop marks the player disconnected for 15 seconds. The player
+keeps their slot while the oldest connected player becomes host if needed.
+`POST /rooms/resume` checks the room code, session ID, private admission proof
+and versions. Its short-lived SDK ticket is usable only within the original
+deadline. A connected replacement socket sends the existing `resume` command
+before it can move or act. The next snapshot confirms identity and fresh sequence
+state. Keep proofs in memory and out of logs. A copied SDK token alone provides
+no recovery authority.
+
+A consented leave or expiry forfeits the player, releases transport and removes
+room input and command state. `POST /rooms/leave` uses the same private proof to
+forfeit when the socket is unavailable. During a match, departed players are
+represented as `left`/`forfeit`. Graceful process shutdown closes sessions with
+a restart reason. Abrupt process loss cannot restore the in-memory match.
 
 Empty rooms use installed Colyseus auto-disposal, which clears patch/simulation
 timers and reservations. An unconsumed initial reservation expires after the
 installed default 15 seconds. Directory entries are removed on disposal; a bounded
 set of the 1,024 most recently closed codes returns `roomExpired` and prevents
-immediate reuse. Older/unknown codes return `roomNotFound`. No reconnect grace or
-new shared expiry configuration is introduced by T006.
+immediate reuse. Older/unknown codes return `roomNotFound`. In addition, an abandoned recovery slot expires at its original grace deadline.
 
 Room requests are streamed with a 4 KiB budget before JSON parsing, including
 chunked requests. Shared runtime parsers enforce shape and versions. Command rates
@@ -112,9 +119,9 @@ acknowledgements; receipt alone does not acknowledge movement.
 Held controls expire at the existing 250 ms receipt-time timeout. Already accepted
 edges survive a stalled server until processed once; expiring them without a
 matching acknowledgement would strand client retransmissions. Leaving deletes the
-buffer, so departure neutralizes controls on the next step. Resetting to a lobby
-clears pending controls/edges but preserves session sequence/ID watermarks. T028
-still owns actual simulation-level forfeiture/removal and reconnect grace.
+buffer, so departure neutralizes controls on the next step. Resetting to a lobby clears pending controls and edges while preserving the
+session watermarks. A valid resume restarts the sequence and preserves the highest
+action ID the server accepted, including queued edges discarded on disconnect.
 
 T014's client exposes no legal-action prompts because this envelope has no
 server legal-action field. Capture/vehicle rules and their UI remain their own

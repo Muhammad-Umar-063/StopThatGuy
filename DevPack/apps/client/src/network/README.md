@@ -68,3 +68,15 @@ and `npm run dev:client -- --host 127.0.0.1 --port 5214 --strictPort`, then open
 `http://127.0.0.1:5214/src/network/browser/demo.html` in two tabs. The page is a live
 transport acceptance entry with text movement evidence; it does not assemble the
 3D game, which remains T020. Browser acceptance stops only its own processes.
+
+
+## Recovery
+
+The adapter holds the private admission proof in memory and retries a dropped
+session within the 15-second grace. A replacement socket sends the existing
+versioned resume command and waits for its connected snapshot. The adapter clears
+held input, queued edges and prediction, restarts the input sequence, and keeps
+action IDs increasing. Gameplay requires a fresh neutral sample before accepting
+controls again. A copied SDK token is insufficient. Leaving from the recovery
+screen sends an authenticated leave even if the old socket is unavailable.
+A server restart or expired seat returns to room selection.

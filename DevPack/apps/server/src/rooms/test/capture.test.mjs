@@ -18,7 +18,7 @@ world.edges[0].allowedModes = ["foot"]; world.edges[0].laneOffsetsM = [0];
 world.routes = []; world.junctions = []; world.zones = []; world.colliders = [];
 for (const spawn of world.spawns) spawn.placement = { edgeId: world.edges[0].id,
   distanceM: world.edges[0].lengthM - (spawn.kind === "robber" ? 0 : 1), laneIndex: 0 };
-const tuning = { ...DEFAULT_TUNING, timing: { ...DEFAULT_TUNING.timing,
+const tuning = { ...DEFAULT_TUNING, network: { ...DEFAULT_TUNING.network, reconnectGraceMs: 800 }, timing: { ...DEFAULT_TUNING.timing,
   countdownMs: 0, introMs: 0, chaseTimeLimitMs: 1800 } };
 const versions = { protocolVersion: PROTOCOL_VERSION, worldVersion: world.worldVersion, configVersion: tuning.configVersion };
 const peers = [];
@@ -99,8 +99,9 @@ test("independent clients receive the same one-shot authoritative capture/result
 test("a real socket disconnect during wind-up forfeits authoritative state and cannot win", async () => {
   const { host, guest } = await started(); capture(host);
   await until(() => events(guest, "captureStarted").length, "wind-up observed by independent peer");
-  // Transport disconnect, not the game's explicit leave command; reconnect is disabled.
+  // Transport disconnect first cancels the wind-up, then grace expiry forfeits the player.
   host.room.connection.close();
+  await until(() => snapshot(guest).players.find(p => p.id === host.room.sessionId)?.connection === "disconnected", "grace");
   await until(() => snapshot(guest).players.find(p => p.id === host.room.sessionId)?.participation === "forfeit", "authoritative forfeit");
   await until(() => events(guest, "captureCancelled").length, "departure cancellation");
   assert.equal(events(guest, "captureCancelled")[0].playerId, host.room.sessionId);

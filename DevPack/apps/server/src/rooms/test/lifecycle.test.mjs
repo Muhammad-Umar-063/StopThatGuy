@@ -307,11 +307,12 @@ test("per-session command rate is bounded without mutating another guest", async
   assert.equal(snapshot(host).players[1].ready, false);
 });
 
-test("socket drops release lobby seats, empty rooms dispose and abandoned reservations expire", async () => {
+test("socket drops retain lobby seats during grace, expiry frees seats and abandoned reservations expire", async () => {
   const host = await create();
   const guest = await join(host);
   guest.room.connection.close();
-  await until(() => guest.closed && snapshot(host).players.length === 1, "dropped guest removed");
+  await until(() => guest.closed && snapshot(host).players.some(p => p.id === guest.room.sessionId && p.connection === "disconnected"), "dropped guest retained during grace");
+  await until(() => snapshot(host).players.length === 1, "expired guest removed", 20000);
   const replacement = await join(host);
   assert.notEqual(replacement.room.sessionId, guest.room.sessionId);
   const unused = await post("create", { nickname: "Never connected", mode: "practice", versions });

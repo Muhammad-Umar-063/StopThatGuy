@@ -32,6 +32,10 @@ export class PlayerInputBuffer {
     return { playerId: this.playerId, sequence: this.sequence, ...this.held, actions };
   }
 
+  /** Keep an action floor across reconnect, including accepted edges discarded before a step. */
+  get actionFloor(): number { return this.highestAction; }
+  resume(): void { this.clear(); this.sequence = -1; }
+
   /** Preserve per-session sequence/action watermarks across rematches; never replay old edges. */
   clear(): void {
     this.pending = [];

@@ -51,3 +51,37 @@ test('capture/rejection/clear/menu/disconnect/phase/rematch fence prediction wit
     f.receive(f.s);f.adapter.sampleInput(held);f.close();assert.equal(f.adapter.getSnapshot(),null);assert.equal(f.adapter.presentationDiagnostics()!.history,0);assert.equal(f.listeners(),0);
   }finally{await f.adapter.dispose();}
 });
+
+test('a shove affecting local movement fences prediction without changing input ACKs', async () => {
+  const f = await connected();
+  try {
+    const local = f.s.players[0]!;
+    const remote = f.s.players[1]!;
+    const sendShove = (id: number, attackerId: typeof local.id, targetId: typeof local.id | null) => {
+      f.message({ type: 'event', event: { type: 'shoveResolved', id, tick: f.s.match.tick + 1,
+        attackerId, targetId, hit: targetId !== null } satisfies GameEvent });
+    };
+
+    f.adapter.sampleInput(held);
+    sendShove(1, remote.id, null);
+    assert.equal(f.adapter.presentationDiagnostics()!.active, true, 'remote miss leaves local prediction alone');
+    sendShove(2, local.id, null);
+    assert.equal(f.adapter.presentationDiagnostics()!.active, false, 'local attacker fences on its miss');
+
+    f.adapter.sampleInput(held);
+    sendShove(3, remote.id, local.id);
+    assert.equal(f.adapter.presentationDiagnostics()!.active, false, 'local victim fences before the snapshot');
+
+    f.adapter.sampleInput(held);
+    const next = structuredClone(f.s);
+    next.match.tick += 2;
+    next.players[0]!.status.sabotageCooldownUntilTick = next.match.tick + 90;
+    f.receive(next);
+    assert.equal(f.adapter.presentationDiagnostics()!.active, false, 'authoritative cooldown fences even without an event');
+    assert.equal(f.adapter.diagnostics().acknowledgedSequence, local.lastProcessedInputSequence);
+    assert.equal(f.adapter.diagnostics().acknowledgedActionId, local.lastProcessedActionId);
+    assert.deepEqual(f.adapter.getSnapshot(), next);
+  } finally {
+    await f.adapter.dispose();
+  }
+});

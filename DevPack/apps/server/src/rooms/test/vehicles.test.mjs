@@ -28,7 +28,7 @@ async function roomTest(type, run) {
     const spawn = world.spawns.find(s => s.kind === 'vehicle');
     spawn.access = 'borrowable'; spawn.borrowSource = 'consentingAdultNpc';
   }
-  const tuning = { ...DEFAULT_TUNING, timing: { ...DEFAULT_TUNING.timing, countdownMs: 0, introMs: 0, chaseTimeLimitMs: 3000 } };
+  const tuning = { ...DEFAULT_TUNING, network: { ...DEFAULT_TUNING.network, reconnectGraceMs: 800 }, timing: { ...DEFAULT_TUNING.timing, countdownMs: 0, introMs: 0, chaseTimeLimitMs: 3000 } };
   const versions = { protocolVersion: PROTOCOL_VERSION, worldVersion: world.worldVersion, configVersion: tuning.configVersion };
   const lifecycle = createRoomLifecycle({ world, tuning });
   const http = createServer(), peers = [];
@@ -76,6 +76,13 @@ test('real peers agree on one public owner, reject forged targets, and release a
   interact(rider, 2, { actions: [{ id: 1, kind: 'interact' }] }); await delay(100);
   assert.equal(snapshot(third).vehicles[0].ownerId, owner, 'retry cannot dismount');
   rider.room.connection.close();
+  if (process.env.T028_COMBINED === '1') {
+    await until(() => snapshot(third).players.find(p => p.id === owner).connection === 'disconnected', 'mounted grace');
+    await delay(200); // Check after several simulation steps, not only the drop publication.
+    const grace = snapshot(third);
+    assert.equal(grace.vehicles[0].ownerId, owner);
+    assert.equal(grace.players.find(p => p.id === owner).locomotion, 'bicycle');
+  }
   await until(() => snapshot(third).players.find(p => p.id === owner).participation === 'forfeit', 'socket forfeiture');
   assert.equal(snapshot(third).vehicles[0].ownerId, null);
   assert.equal(snapshot(third).players.find(p => p.id === owner).vehicleId, null);
@@ -110,6 +117,12 @@ test('three real peers compete for two lift seats, passenger capture is rejected
   assert.equal(event(third, 'captureStarted').length, 0);
   rider.room.connection.close();
   const observer = peers.find(p => !p.closed && p !== rider);
-  await until(() => !snapshot(observer).vehicles[0].passengerIds.includes(rider.room.sessionId), 'seat release');
+  if (process.env.T028_COMBINED === '1') {
+    await until(() => snapshot(observer).players.find(p => p.id === rider.room.sessionId).connection === 'disconnected', 'passenger grace');
+    await delay(200);
+    assert.equal(snapshot(observer).vehicles[0].passengerIds[0], rider.room.sessionId);
+  }
+  await until(() => snapshot(observer).players.find(p => p.id === rider.room.sessionId).participation === 'forfeit', 'passenger forfeiture');
+  assert.ok(!snapshot(observer).vehicles[0].passengerIds.includes(rider.room.sessionId));
   assert.equal(snapshot(observer).players.find(p => p.id === rider.room.sessionId).vehicleId, null);
 }));

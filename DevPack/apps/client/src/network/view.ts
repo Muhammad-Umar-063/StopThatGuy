@@ -4,7 +4,7 @@ import { type AuthoritativeSnapshot, type ClientConnectionState, type GameTuning
 export function createView(snapshot: AuthoritativeSnapshot | null, id: string | null, state: ClientConnectionState, error: RoomErrorCode | null, settings: SettingsView, messages: readonly UiMessage[], tuning: GameTuning, cues: AcceptedChaseCues | null = null): UiViewModel {
   const player = snapshot?.players.find((p) => p.id === id);
   const match = snapshot?.match;
-  const connected = snapshot?.players.filter((p) => p.connection === 'connected') ?? [];
+  const connected = snapshot?.players.filter((p) => p.connection !== 'left') ?? [];
   const minPlayers = match?.mode === 'practice' ? tuning.room.minPlayersPractice : tuning.room.minPlayersNormal;
   const localIsHost = id !== null && match?.hostId === id;
   const phase = match?.phase ?? null;
@@ -15,7 +15,7 @@ export function createView(snapshot: AuthoritativeSnapshot | null, id: string | 
     dataSource: 'server', connection: { state, error }, phase,
     lobby: match ? { roomCode: match.roomCode, mode: match.mode,
       players: connected.map((p) => ({ id: p.id, nickname: p.nickname, ready: p.ready, isHost: p.id === match.hostId, isLocal: p.id === id, connection: p.connection })),
-      localIsHost, canStart: state === 'connected' && phase === 'lobby' && localIsHost && connected.length >= minPlayers && connected.every((p) => p.ready), minPlayers, maxPlayers: tuning.room.maxPlayers } : null,
+      localIsHost, canStart: state === 'connected' && phase === 'lobby' && localIsHost && connected.length >= minPlayers && connected.every((p) => p.ready && p.connection === 'connected'), minPlayers, maxPlayers: tuning.room.maxPlayers } : null,
     localPlayer: player ? { id: player.id, participation: player.participation, locomotion: player.locomotion, speedMps: player.speedMps, staminaFraction: Number.isFinite(player.stamina / tuning.movement.staminaMax) ? Math.max(0, Math.min(1, player.stamina / tuning.movement.staminaMax)) : 0, wanted: player.status.wanted, stunned: player.status.stunnedUntilTick !== null && player.status.stunnedUntilTick > match!.tick } : null,
     robber: null, actions: null,
     timer: match && deadline != null ? { phase: match.phase, remainingMs: Math.max(0, (deadline - match.tick) * 1000 / tuning.timing.simulationHz) } : null,

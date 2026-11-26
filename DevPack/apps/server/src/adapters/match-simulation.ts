@@ -1,6 +1,6 @@
 import { PredictionCheckpointReader } from '@stopthatguy/simulation/prediction/server';
 import {
-  advanceFixedStepClock, collectRobberDiagnostics, createFixedStepClock, createSimulation, forfeitPlayer, getFixedDeltaMs, segmentEntersVolume,
+  advanceFixedStepClock, collectRobberDiagnostics, createFixedStepClock, createSimulation, disconnectPlayer, resumePlayer, forfeitPlayer, getFixedDeltaMs, segmentEntersVolume,
   type RobberDiagnostic, type SimulationState,
 } from "@stopthatguy/simulation";
 import type { PlayerId, ServerSnapshot, SimulationSetup, ValidatedPlayerInput } from "@stopthatguy/shared";
@@ -31,7 +31,9 @@ export class MatchSimulation {
     return droppedMs;
   }
 
-  forfeit(playerId: PlayerId): void { forfeitPlayer(this.state, playerId); }
+  disconnect(playerId: PlayerId): void { disconnectPlayer(this.state, playerId); this.prediction.reset(playerId); }
+  resume(playerId: PlayerId, actionFloor: number): void { resumePlayer(this.state, playerId, actionFloor); this.prediction.reset(playerId); }
+  forfeit(playerId: PlayerId): void { forfeitPlayer(this.state, playerId); this.prediction.reset(playerId); }
 
   snapshot(): ServerSnapshot {
     const snapshot = this.simulation.readSerializableState(this.state);
