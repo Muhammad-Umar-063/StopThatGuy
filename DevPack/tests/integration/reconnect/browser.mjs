@@ -67,8 +67,13 @@ try{
   const host=await open();await choose(host,'Ana','create');
   const lobby=await until('host lobby',async()=>(await host.snapshot()).view.lobby);await shot(host,'lobby');
   const guest=await open(false,true);await choose(guest,'Bruno','join');await tabTo(guest,'room-code');await guest.send('Input.insertText',{text:lobby.roomCode});await enter(guest);
-  await until('two sessions',async()=>(await host.snapshot()).view.lobby?.players.length===2);
-  assert.notEqual((await host.snapshot()).view.localPlayer.id,(await guest.snapshot()).view.localPlayer.id);
+  const joined=await until('two authenticated sessions have received their lobby state',async()=>{
+    const [{view:hostView},{view:guestView}]=await Promise.all([host.snapshot(),guest.snapshot()]);
+    if(hostView.lobby?.players.length===2 && guestView.lobby?.players.length===2
+      && hostView.localPlayer && guestView.localPlayer) return [hostView.localPlayer.id,guestView.localPlayer.id];
+    return false;
+  });
+  assert.notEqual(joined[0],joined[1]);
   await tabTo(guest,'ready');await enter(guest);await tabTo(host,'ready');await enter(host);await until('ready ACK',async()=>(await host.snapshot()).view.lobby.canStart);
   await tabTo(host,'start');await enter(host);
   await until('chase',async()=>(await host.snapshot()).view.phase==='chase');
