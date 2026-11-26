@@ -32,7 +32,7 @@ export const PROTOCOL_LIMITS = Object.freeze({
   maxVersionLabelLength: 32,
 });
 
-export const CONFIG_VERSION = "provisional-5";
+export const CONFIG_VERSION = "provisional-6";
 
 export interface GameTuning {
   readonly configVersion: string;
@@ -103,7 +103,13 @@ export interface GameTuning {
     readonly rangeM: number;
     readonly cooldownMs: number;
     readonly disruptionMs: number;
+    /** Recovery immunity after disruption ends, in addition to immunity throughout disruption. */
     readonly protectionMs: number;
+    readonly facingHalfAngleDeg: number;
+    /** Fraction of current speed retained by an eligible attempt (including a miss). */
+    readonly attackerSpeedMultiplier: number;
+    readonly hitSpeedMultiplier: number;
+    readonly mountedHitSpeedMultiplier: number;
   };
   readonly capture: {
     readonly rangeM: number;
@@ -167,7 +173,8 @@ export const DEFAULT_TUNING: GameTuning = deepFreeze({
     liftBodyRadiusM: 0.9,
   },
   robber: { transitionMs: 1_000 },
-  sabotage: { rangeM: 1.5, cooldownMs: 3_000, disruptionMs: 500, protectionMs: 1_500 },
+  sabotage: { rangeM: 1.5, cooldownMs: 3_000, disruptionMs: 500, protectionMs: 1_500,
+    facingHalfAngleDeg: 60, attackerSpeedMultiplier: 0.8, hitSpeedMultiplier: 0.35, mountedHitSpeedMultiplier: 0.5 },
   capture: { rangeM: 1.5, attemptMs: 350, maxRelativeSpeedMps: 3, maxMountedSpeedMps: 4, facingHalfAngleDeg: 60 },
   theft: { holdMs: 2_000 },
   police: { arrestHoldMs: 1_000 },

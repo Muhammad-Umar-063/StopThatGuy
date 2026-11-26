@@ -20,6 +20,7 @@ import { queryRoadActions } from "./movement/road.js";
 import { toInternal, type InternalState, type SimulationState } from "./state.js";
 import { advanceVehicleInteractions, freezeVehicles, queryVehicleInteraction, releaseVehicle, syncMountedVehicles } from "./interactions/vehicles.js";
 import { advanceLifts } from "./vehicles/lift.js";
+import { advanceSabotage, canAttemptSabotage, isStunned } from "./sabotage/sabotage.js";
 
 interface TickIntent extends MovementInput {
   sequence: number;
@@ -43,7 +44,7 @@ const NEUTRAL_INPUT: MovementInput = Object.freeze({
  *   0. phase clock — countdown → intro → chase (emits matchStarted)
  *   1. inputs — acknowledge sequences, consume new edge actions exactly once
  *   2. movement/collision — chase only, grounded active players and server-controlled robber
- *   3. action effects: atomic mount/borrow/lift claims; shove remains T025
+ *   3. action effects: stable-order shove, then atomic mount/borrow/lift claims
  *   4. theft, police, arrest — T029/T033, not implemented
  *   5. eligible capture start/cancellation/completion
  *   6. escape / timeout → one immutable result
@@ -67,15 +68,19 @@ export function stepState(s: InternalState, inputs: readonly ValidatedPlayerInpu
     advanceCaptures(s, new Set());
     return;
   }
-  for (const player of s.players) if ((player.participation !== "active" || player.connection !== "connected")
+  for (const player of s.players) if ((player.participation !== "active" || player.connection === "left")
     && (player.vehicleId !== null || [...s.borrowClaims.values()].some(claim => claim.playerId === player.id))) releaseVehicle(s, player);
   const beforeMotion = capturePositions(s);
   moveGroundedPlayers(s, intents, movement);
   syncMountedVehicles(s);
   advanceLifts(s);
   advanceRobber(s, s.tuning.robber.transitionMs);
+  advanceSabotage(s, new Set([...intents].filter(([, intent]) =>
+    intent.newActions.some(action => action.kind === "sabotage")).map(([id]) => id)));
   advanceVehicleInteractions(s, new Set([...intents].filter(([, intent]) =>
     intent.newActions.some(action => action.kind === "interact")).map(([id]) => id)));
+  // Effects change speed, not this tick's already travelled displacement or reciprocal ownership.
+  syncMountedVehicles(s);
   recordCaptureMotion(s, beforeMotion);
   // Stage 4 remains reserved for theft/police/arrest.
   advanceCaptures(s, new Set([...intents].filter(([, intent]) =>
@@ -148,7 +153,9 @@ function moveGroundedPlayers(s: InternalState, intents: ReadonlyMap<PlayerId, Ti
       locomotion: player.locomotion,
       motion: copyMovementMemory(s.movementByPlayer.get(player.id)),
     };
-    const input: MovementInput = intent
+    const neutral = player.connection !== "connected" || isStunned(s, player);
+    if (neutral) current.motion!.bufferedTurn = null;
+    const input: MovementInput = intent && !neutral
       ? {
           forwardHeld: intent.forwardHeld,
           brakeHeld: intent.brakeHeld,
@@ -208,13 +215,13 @@ export function queryLegalActions(state: SimulationState, playerId: PlayerId, ro
   const s = toInternal(state);
   const player = s.playersById.get(playerId);
   if (!player) throw new RangeError(`unknown player ${playerId}`);
-  if (s.match.phase !== "chase" || player.connection !== "connected" || player.participation !== "active") return clonePlain(NOTHING_AVAILABLE);
+  if (s.match.phase !== "chase" || player.connection !== "connected" || player.participation !== "active" || isStunned(s, player)) return clonePlain(NOTHING_AVAILABLE);
   if (player.locomotion === "passenger" || !player.route) return clonePlain({ ...NOTHING_AVAILABLE,
     interact: queryVehicleInteraction(s, player) });
   const legal = roadRules ? queryRoadActions({ route: player.route, speedMps: player.speedMps, stamina: player.stamina,
     locomotion: player.locomotion, motion: s.movementByPlayer.get(playerId)! },
     { world: s.world, tuning: s.tuning, dtMs: s.fixedDeltaMs }) : clonePlain(NOTHING_AVAILABLE);
-  return clonePlain({ ...legal, interact: queryVehicleInteraction(s, player), canCapture: !s.captureAttempts.has(playerId) && captureFailure(s, player) === null });
+  return clonePlain({ ...legal, interact: queryVehicleInteraction(s, player), canSabotage: canAttemptSabotage(s, player), canCapture: !s.captureAttempts.has(playerId) && captureFailure(s, player) === null });
 }
 
 export function collectEvents(state: SimulationState): GameEvent[] {

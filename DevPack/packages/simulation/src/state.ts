@@ -1,6 +1,7 @@
 import {
   MATCH_MODES,
   PROTOCOL_VERSION,
+  PROTOCOL_LIMITS,
   WORLD_SCHEMA_VERSION,
   brandId,
   parseNickname,
@@ -109,6 +110,17 @@ function validateSetup(setup: SimulationSetup): void {
     || vehicles.liftPassengerSeats !== 2
     || !Number.isSafeInteger(Math.ceil(vehicles.borrowMs / getFixedDeltaMs(tuning)))
     || !Number.isSafeInteger(Math.ceil(vehicles.liftStopMs / getFixedDeltaMs(tuning)))) invalidSetup("invalid vehicle tuning");
+  const sabotage = tuning.sabotage;
+  const effectTicks = (ms: number) => Math.ceil(ms / getFixedDeltaMs(tuning));
+  const lastChaseTick = Math.max(1, effectTicks(t.countdownMs + t.introMs)) + effectTicks(t.chaseTimeLimitMs);
+  const lastEffectTick = lastChaseTick + Math.max(effectTicks(sabotage.cooldownMs),
+    effectTicks(sabotage.disruptionMs) + effectTicks(sabotage.protectionMs));
+  if (![sabotage.rangeM, sabotage.cooldownMs, sabotage.disruptionMs, sabotage.protectionMs,
+    sabotage.facingHalfAngleDeg].every(n => Number.isFinite(n) && n > 0)
+    || sabotage.facingHalfAngleDeg > 180
+    || ![sabotage.attackerSpeedMultiplier, sabotage.hitSpeedMultiplier, sabotage.mountedHitSpeedMultiplier]
+      .every(n => Number.isFinite(n) && n >= 0 && n <= 1)
+    || !Number.isSafeInteger(lastEffectTick) || lastEffectTick > PROTOCOL_LIMITS.maxUint32) invalidSetup("invalid sabotage tuning");
   const capture = tuning.capture;
   if (![capture.rangeM, capture.attemptMs].every(n => Number.isFinite(n) && n > 0)
     || ![capture.maxRelativeSpeedMps, capture.maxMountedSpeedMps].every(n => Number.isFinite(n) && n >= 0)

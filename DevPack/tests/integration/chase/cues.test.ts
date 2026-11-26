@@ -26,7 +26,7 @@ test('server cue envelope equals same-tick public query; each player gets its ow
   const decoded=decodeSnapshot(JSON.stringify(snapshot),snapshot.match.versions,snapshot.players[0]!.id);
   assert.deepEqual(decoded,snapshot);
   assert.equal(decoded.chaseCues![0]!.legalActions.interact,null);
-  assert.equal(decoded.chaseCues![0]!.legalActions.canSabotage,false);
+  assert.equal(decoded.chaseCues![0]!.legalActions.canSabotage,true);
 });
 test('cue metadata is additive; malformed present metadata, foreign IDs and early buffers fail closed',()=>{
   const {snapshot}=chase(),id=snapshot.players[0]!.id;
