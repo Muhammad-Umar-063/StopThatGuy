@@ -22,13 +22,13 @@ const interact = (peer, id = 1, patch = {}) => send(peer, { type: 'input', frame
   actions: [{ id, kind: 'interact' }], clientTimeMs: null, ...patch,
 } });
 
-async function roomTest(type, run) {
+async function roomTest(type, run, { reconnectGraceMs = 800, chaseTimeLimitMs = 3000 } = {}) {
   const world = vehicleArena(type);
   if (type === 'scooter') {
     const spawn = world.spawns.find(s => s.kind === 'vehicle');
     spawn.access = 'borrowable'; spawn.borrowSource = 'consentingAdultNpc';
   }
-  const tuning = { ...DEFAULT_TUNING, network: { ...DEFAULT_TUNING.network, reconnectGraceMs: 800 }, timing: { ...DEFAULT_TUNING.timing, countdownMs: 0, introMs: 0, chaseTimeLimitMs: 3000 } };
+  const tuning = { ...DEFAULT_TUNING, network: { ...DEFAULT_TUNING.network, reconnectGraceMs }, timing: { ...DEFAULT_TUNING.timing, countdownMs: 0, introMs: 0, chaseTimeLimitMs } };
   const versions = { protocolVersion: PROTOCOL_VERSION, worldVersion: world.worldVersion, configVersion: tuning.configVersion };
   const lifecycle = createRoomLifecycle({ world, tuning });
   const http = createServer(), peers = [];
@@ -40,9 +40,10 @@ async function roomTest(type, run) {
     const response = await fetch(`${endpoint}/rooms/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...options, versions }) });
     assert.equal(response.status, 200);
     // A new SDK and actual independent socket for every peer, not shared local state.
-    const sdk = new Client(endpoint), room = await sdk.consumeSeatReservation((await response.json()).reservation);
+    const { reservation, resumeProof = options.proof } = await response.json();
+    const sdk = new Client(endpoint), room = await sdk.consumeSeatReservation(reservation);
     room.reconnection.enabled = false;
-    const peer = { sdk, room, messages: [], closed: false }; peers.push(peer);
+    const peer = { sdk, room, resumeProof, messages: [], closed: false }; peers.push(peer);
     room.onMessage('message', message => peer.messages.push(message)); room.onLeave(() => { peer.closed = true; });
     await until(() => room.state?.snapshotJson, 'initial snapshot'); return peer;
   };
@@ -57,7 +58,7 @@ async function roomTest(type, run) {
       send(host, { type: 'startMatch' });
       await until(() => peers.every(p => snapshot(p).match.phase === 'chase'), 'chase');
     };
-    await start(); await run({ host, guest, third, peers, start, endpoint, versions });
+    await start(); await run({ host, guest, third, peers, start, endpoint, versions, connect });
   } finally {
     await Promise.all(peers.filter(p => !p.closed).map(p => p.room.leave()));
     await server.gracefullyShutdown(false);
@@ -126,3 +127,47 @@ test('three real peers compete for two lift seats, passenger capture is rejected
   assert.ok(!snapshot(observer).vehicles[0].passengerIds.includes(rider.room.sessionId));
   assert.equal(snapshot(observer).players.find(p => p.id === rider.room.sessionId).vehicleId, null);
 }));
+
+for (const type of ['bicycle', 'lift']) {
+  test(`real ${type} occupant resumes the same transport assignment before grace expires`, async () => {
+    await roomTest(type, async ({ host, third, connect, versions }) => {
+      const id = host.room.sessionId;
+      const player = peer => snapshot(peer).players.find(p => p.id === id);
+      const vehicle = peer => snapshot(peer).vehicles[0];
+      interact(host);
+      await until(() => player(third).vehicleId === vehicle(third).id, 'initial transport assignment');
+      const seatIndex = player(third).seatIndex;
+      const vehicleId = vehicle(third).id;
+
+      host.room.connection.close();
+      await until(() => player(third).connection === 'disconnected', 'occupant in grace');
+      await delay(200);
+      assert.equal(player(third).vehicleId, vehicleId);
+      if (type === 'bicycle') assert.equal(vehicle(third).ownerId, id);
+      else assert.equal(vehicle(third).passengerIds[seatIndex], id);
+
+      const resumed = await connect('resume', {
+        roomCode: snapshot(third).match.roomCode, sessionId: id, proof: host.resumeProof,
+      });
+      assert.equal(resumed.room.sessionId, id);
+      send(resumed, { type: 'resume', versions });
+      await until(() => player(resumed).connection === 'connected'
+        && player(third).connection === 'connected', 'authoritative resumed seat');
+
+      for (const peer of [resumed, third]) {
+        assert.equal(player(peer).vehicleId, vehicleId);
+        assert.equal(player(peer).seatIndex, seatIndex);
+        assert.equal(player(peer).lastProcessedInputSequence, 0);
+        assert.equal(player(peer).lastProcessedActionId, 1);
+        if (type === 'bicycle') assert.equal(vehicle(peer).ownerId, id);
+        else assert.equal(vehicle(peer).passengerIds[seatIndex], id);
+      }
+
+      send(resumed, { type: 'leave' });
+      await until(() => player(third).participation === 'forfeit', 'explicit leave after resume');
+      assert.equal(player(third).vehicleId, null);
+      assert.ok(!vehicle(third).passengerIds.includes(id));
+      assert.notEqual(vehicle(third).ownerId, id);
+    }, { reconnectGraceMs: 2000, chaseTimeLimitMs: 6000 });
+  });
+}
