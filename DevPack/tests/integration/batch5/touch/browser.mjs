@@ -70,7 +70,10 @@ try{
   await tap('ready');await until('host ready',async()=>(await inspect()).view.lobby.canStart);await tap('start');
   await until('countdown',async()=>(await inspect()).view.phase==='countdown');assert.equal((await inspect()).touch.active,false);
   await until('chase',async()=>(await inspect()).inputActive);await shot('landscape');
-  assert.equal(await evaluate("document.querySelector('#touch-interact').disabled && document.querySelector('#touch-sabotage').disabled"),true);
+  assert.equal((await inspect()).view.actions?.interact,null);
+  assert.equal((await inspect()).view.actions?.canSabotage,true);
+  assert.equal(await evaluate("document.getElementById('touch-interact').disabled"),true);
+  assert.equal(await evaluate("document.getElementById('touch-sabotage').disabled"),false);
   const layout=await evaluate(`(()=>{const selectors=['#touch-controls button','#hud .hud-top','#hud .hud-directions','#open-menu'];return selectors.map(s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return{id:e.id||e.className,x:r.x,y:r.y,w:r.width,h:r.height}}))})()`);
   for(const b of layout[0]){assert.ok(b.w>=48&&b.h>=48,JSON.stringify(b));assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=844&&b.y+b.h<=390,JSON.stringify(b));for(const h of layout.slice(1).flat())assert.ok(b.x+b.w<=h.x||h.x+h.w<=b.x||b.y+b.h<=h.y||h.y+h.h<=b.y,`overlap ${b.id}/${h.id}`);}
   pass('real touch lobby/start, minimum targets and HUD separation',layout);
@@ -97,6 +100,18 @@ try{
   const id1=(await player()).lastProcessedActionId;await key('ArrowLeft','ArrowLeft',37);await until('keyboard ACK',async()=>(await player()).lastProcessedActionId>id1);
   const id2=(await player()).lastProcessedActionId;await until('right becomes available',()=>evaluate("!document.getElementById('touch-right').disabled"));await tap('touch-right');await until('next touch ACK',async()=>(await player()).lastProcessedActionId>id2);
   pass('mixed keyboard/touch holds and monotonic server-acknowledged action IDs',{id1,id2,id3:(await player()).lastProcessedActionId});
+  const beforeShove=(await player()).lastProcessedActionId;
+  await tap('touch-sabotage');
+  const shove=await until('touch shove acknowledged and cooldown active',async()=>{
+    const state=await inspect();
+    const current=state.snapshot.players.find(p=>p.id===state.view.localPlayer.id);
+    const untilTick=current.status.sabotageCooldownUntilTick;
+    return current.lastProcessedActionId>beforeShove && untilTick>state.snapshot.match.tick && state.view.actions?.canSabotage===false
+      ? { actionId:current.lastProcessedActionId,cooldownUntilTick:untilTick } : false;
+  });
+  assert.equal(await evaluate("document.getElementById('touch-sabotage').disabled"),true);
+  pass('trusted touch shove reaches the server and cooldown disables its control',shove);
+
   await down(1,'touch-forward');points.set(1,{id:1,x:420,y:160,force:1});await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[...points.values()]});assert.equal((await inspect()).held.forwardHeld,true);await up(1);await neutral();
   await key('ArrowUp','ArrowUp',38,'down');await down(1,'touch-sprint');await cancel();await neutral();
   await key('ArrowUp','ArrowUp',38,'down',true);await neutral();await key('ArrowUp','ArrowUp',38,'up');
