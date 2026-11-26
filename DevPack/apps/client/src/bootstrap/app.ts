@@ -1,5 +1,5 @@
 import { createGameEngine } from './engine.js';
-import { CONFIG_VERSION, PROTOCOL_VERSION, type UiViewModel } from '@stopthatguy/shared';
+import { DEFAULT_TUNING, PROTOCOL_VERSION, type GameTuning, type WorldData, type UiViewModel } from '@stopthatguy/shared';
 import { LISBON_CITY_WORLD } from '@stopthatguy/world';
 import { createNetworkAdapter } from '../network/adapter.js';
 import { attachKeyboardInput, createActionIdSequence } from '../input/keyboard/index.js';
@@ -10,10 +10,14 @@ import { mountLobby } from '../ui/lobby/index.js';
 import { mountChaseHud } from '../ui/hud/hud.js';
 import { attachMenuNavigation } from '../ui/menu/navigation.js';
 import { loadCityScene, type CityScene } from '../render/city/scene.js';
+import { TransportFeedbackController } from '../presentation/vehicles/feedback.js';
+import { RecoverySceneState } from '../presentation/vehicles/recovery.js';
+import { mountTransportFeedback } from '../ui/interactions/feedback.js';
 import './app.css';
 
 /** Real transport only. Tests observe diagnostics but cannot inject poses, results or inputs. */
-export function startChaseApp() {
+export function startChaseApp(options: {world?:WorldData;tuning?:GameTuning;endpoint?:string;acceptanceLabel?:string} = {}) {
+  const world=options.world??LISBON_CITY_WORLD,tuning=options.tuning??DEFAULT_TUNING;
   const find=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
   const canvas=find<HTMLCanvasElement>('renderCanvas'), lobby=find('lobby'), hud=find('hud');
   const loading=find('loading'), loadingText=find('loading-text'), retry=find<HTMLButtonElement>('retry-assets');
@@ -22,11 +26,14 @@ export function startChaseApp() {
   const rematch=find<HTMLButtonElement>('rematch'), status=find('status');
   const touchRoot=find('touch-controls'), rotateGuide=find('rotate-guide');
   const touchUi=mountTouchControls(touchRoot);
+  const transportRoot=find('transport-feedback'),transportUi=mountTransportFeedback(transportRoot);
+  const transport=new TransportFeedbackController(),recovery=new RecoverySceneState();
+  find('touch-interact').setAttribute('aria-describedby','touch-help transport-title transport-detail');
   const coarse=window.matchMedia('(any-pointer: coarse)'), portrait=window.matchMedia('(orientation: portrait)');
   const hasTouch=()=>navigator.maxTouchPoints>0||coarse.matches;
   document.documentElement.dataset.touch=String(hasTouch());
-  const endpoint=import.meta.env.VITE_SERVER_URL || `${location.protocol}//${location.hostname}:2620`;
-  const adapter=createNetworkAdapter({endpoint,presentation:{world:LISBON_CITY_WORLD},versions:{protocolVersion:PROTOCOL_VERSION,configVersion:CONFIG_VERSION,worldVersion:LISBON_CITY_WORLD.worldVersion}});
+  const endpoint=options.endpoint || import.meta.env.VITE_SERVER_URL || `${location.protocol}//${location.hostname}:2620`;
+  const adapter=createNetworkAdapter({endpoint,presentation:{world},tuning,versions:{protocolVersion:PROTOCOL_VERSION,configVersion:tuning.configVersion,worldVersion:world.worldVersion}});
   canvas.hidden=false;
   const engine=createGameEngine(canvas);
   engine.setHardwareScalingLevel(1/(Math.min(devicePixelRatio,1.5)*.75));
@@ -35,23 +42,35 @@ export function startChaseApp() {
   let city:CityScene|undefined,pending:AbortController|undefined,disposed=false,assetState='loading',assetError:string|null=null;
   let previousPhase:string|null=null,leaving=false,renderedFrames=0,rematchPending=false,rematchError=false;
   let view=adapter.getView();
-  let inputEnabled=false;
+  let inputEnabled=false,restoreFocusAfterResume=false;
+  let menuPhase:UiViewModel['phase']=null;
   const history:{tick:number;phase:string;players:unknown;robber:unknown}[]=[];
   const nextActionId=createActionIdSequence();
   const keyboard=attachKeyboardInput({window,surface:canvas,nextActionId,onChange:publishInput,onLocalIntent:()=>openMenu()});
   const touch=attachTouchInput({window,root:touchRoot,nextActionId,onChange:publishInput,onCancel:clearAllInput});
   function clearAllInput(){
+    transport.cancel();
     const enabled=inputEnabled;inputEnabled=false;
-    keyboard.releaseAll();touch.releaseAll();adapter.clearInput();inputEnabled=enabled;
+    keyboard.releaseAll();touch.releaseAll();adapter.clearInput();inputEnabled=enabled;updateTransport();
   }
   function publishInput(){
     if(!inputEnabled||disposed)return;
     const sample=combineInputSamples(keyboard.sample(),touch.sample());
-    adapter.sampleInput(sample.held,sample.actions);
+    const actions=sample.actions.filter(a=>a.kind!=='interact'||!transport.get().busy);
+    if(adapter.sampleInput(sample.held,actions)){transport.submitted(actions);updateTransport();}
+  }
+  function updateTransport(){
+    const model=transport.get(),visible=assetState==='ready'&&!menu.open&&!result.open&&!leaving
+      &&(view.phase==='chase'||model.state==='reconnecting')
+      &&(model.state!=='unavailable'||model.title!=='Transport'||model.detail==='Waiting for transport availability.');
+    transportUi.update(model,hasTouch(),visible);
+    if(visible)canvas.setAttribute('aria-describedby','transport-title transport-detail');else canvas.removeAttribute('aria-describedby');
+    touch.setAvailable(availableTouchControls(view).filter(c=>c!=='interact'||!model.busy));
+    find('touch-interact').setAttribute('aria-busy',String(model.busy));
   }
   const listen=(id:string,action:()=>void)=>find(id).addEventListener('click',action,{signal:listeners.signal});
-  const disableInput=()=>{inputEnabled=false;keyboard.setGameplayActive(false);touch.setGameplayActive(false);adapter.clearInput();};
-  function openMenu(){if(!city||!['countdown','intro','chase'].includes(view.phase??'')||menu.open||result.open)return;disableInput();touchRoot.hidden=true;rotateGuide.hidden=true;menu.showModal();resume.focus();}
+  const disableInput=()=>{transport.cancel();inputEnabled=false;keyboard.setGameplayActive(false);touch.setGameplayActive(false);adapter.clearInput();};
+  function openMenu(){if(!city||!['countdown','intro','chase'].includes(menuPhase??'')||menu.open||result.open)return;disableInput();touchRoot.hidden=true;rotateGuide.hidden=true;menu.showModal();updateTransport();resume.focus();}
   function closeMenu(){menu.close();update(view);canvas.focus();}
   function leave(){disableInput();leaving=true;menu.close();result.close();adapter.dispatch({type:'leaveRoom'});}
   listen('open-menu',openMenu);listen('resume',closeMenu);listen('leave-game',leave);listen('leave-result',leave);
@@ -67,17 +86,25 @@ export function startChaseApp() {
   // During countdown/intro gameplay input remains disabled, but the local menu works.
   window.addEventListener('keydown',event=>{
     if(event.defaultPrevented||event.repeat||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey)return;
-    if(event.key==='Escape'&&['countdown','intro','chase'].includes(view.phase??'')&&(event.target===canvas||event.target===menuButton||touchRoot.contains(event.target as Node))){
+    if(event.key==='Escape'&&['countdown','intro','chase'].includes(menuPhase??'')&&(event.target===canvas||event.target===menuButton||touchRoot.contains(event.target as Node))){
       event.preventDefault();openMenu();
     }
   },{signal:listeners.signal});
+  window.addEventListener('blur',clearAllInput,{signal:listeners.signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearAllInput();},{signal:listeners.signal});
+  window.addEventListener('focusin',event=>{const target=event.target as Node;if(target!==canvas&&!touchRoot.contains(target))clearAllInput();},{signal:listeners.signal});
   menu.addEventListener('cancel',e=>{e.preventDefault();closeMenu();},{signal:listeners.signal});
   result.addEventListener('cancel',e=>e.preventDefault(),{signal:listeners.signal});
   function update(next:UiViewModel){
     if(disposed)return;
+    const oldConnection=view.connection.state;
     const oldPhase=previousPhase;view=next;previousPhase=next.phase;
     if(!next.phase||next.phase==='lobby')leaving=false;
-    const playing=next.connection.state==='connected' && next.phase!==null && next.phase!=='lobby' && next.phase!=='closed';
+    if(oldConnection==='connected'&&next.connection.state!=='connected')clearAllInput();
+    const sceneState=recovery.update(adapter.getSnapshot(),next),playing=sceneState.playing;
+    menuPhase=sceneState.snapshot?.match.phase??next.phase;
+    if(sceneState.recovering)restoreFocusAfterResume=true;
+    else if(next.connection.state!=='connected')restoreFocusAfterResume=false;
     lobby.hidden=playing||assetState!=='ready';hud.hidden=!playing||assetState!=='ready';
     canvas.hidden=false;canvas.tabIndex=playing?0:-1;canvas.setAttribute('aria-hidden',String(!playing));menuButton.hidden=!playing||assetState!=='ready'||next.phase==='results';
     loading.hidden=assetState==='ready';
@@ -86,12 +113,15 @@ export function startChaseApp() {
     const controlsVisible=playing&&assetState==='ready'&&!menu.open&&!result.open&&next.phase!=='results'&&!leaving;
     touchRoot.hidden=!controlsVisible||!touchMode||rotated;
     rotateGuide.hidden=!controlsVisible||!rotated;
-    inputEnabled=controlsVisible&&next.phase==='chase'&&!rotated;
+    inputEnabled=controlsVisible&&sceneState.inputReady&&!rotated;
     keyboard.setGameplayActive(inputEnabled);
     touch.setGameplayActive(inputEnabled&&touchMode);
     touch.setAvailable(availableTouchControls(next));touchUi.update(next);
     if(!inputEnabled)adapter.clearInput();
-    const snapshot=adapter.getSnapshot();city?.update(snapshot,next);
+    const snapshot=sceneState.snapshot;city?.update(snapshot,sceneState.view);
+    transport.update(snapshot,sceneState.recovering?{...next,connection:{...next.connection,state:'reconnecting'}}:next);updateTransport();
+    if(sceneState.recovering){touchRoot.hidden=true;rotateGuide.hidden=true;}
+    if(restoreFocusAfterResume&&sceneState.inputReady&&assetState==='ready'&&!menu.open&&!result.open&&!leaving){restoreFocusAfterResume=false;canvas.focus();}
     if(snapshot){history.push({tick:snapshot.match.tick,phase:snapshot.match.phase,players:snapshot.players,robber:snapshot.robber});if(history.length>100)history.shift();}
     find('reduced-motion').setAttribute('aria-pressed',String(next.settings.reducedEffects));
     find('quality').textContent=next.settings.quality==='low'?'Graphics: low':'Graphics: medium';
@@ -109,7 +139,7 @@ export function startChaseApp() {
       if(!result.open){result.showModal();(rematch.hidden?find('leave-result'):rematch).focus();}
     }else if(next.phase!=='results'){result.close();rematchPending=false;rematchError=false;}
     if(next.phase==='countdown'&&oldPhase!=='countdown'){find('capture-feedback').textContent='';if(assetState==='ready')canvas.focus();}
-    if(next.phase==='chase'&&oldPhase!=='chase'&&assetState==='ready'&&!menu.open)canvas.focus();
+    if(next.phase==='chase'&&oldPhase!=='chase'&&sceneState.inputReady&&assetState==='ready'&&!menu.open)canvas.focus();
     if(oldPhase&&oldPhase!=='lobby'&&!playing&&assetState==='ready')void reloadCity();
     document.documentElement.dataset.phase=next.phase??'none';
   }
@@ -125,7 +155,7 @@ export function startChaseApp() {
     const request=new AbortController();pending=request;assetState='loading';assetError=null;
     loadingText.textContent='Loading Lisbon streets, characters and transport…';retry.hidden=true;update(adapter.getView());
     try{
-      const loaded=await loadCityScene(engine,LISBON_CITY_WORLD,request.signal);
+      const loaded=await loadCityScene(engine,world,request.signal);
       if(disposed||request.signal.aborted){loaded.dispose();return;}
       city=loaded;assetState='ready';update(adapter.getView());
       if(view.phase==='chase')canvas.focus();
@@ -146,7 +176,7 @@ export function startChaseApp() {
     if(disposed||!city)return;
     city.render(Math.min(.1,engine.getDeltaTime()/1000),adapter.samplePresentation(performance.now()));renderedFrames++;
     document.documentElement.dataset.renderer='running';
-    status.textContent=`Lisbon · online chase · protocol v${PROTOCOL_VERSION}`;
+    status.textContent=options.acceptanceLabel??`Lisbon · online chase · protocol v${PROTOCOL_VERSION}`;
   };
   engine.runRenderLoop(render);
   window.addEventListener('resize',()=>engine.resize(),{signal:listeners.signal});
@@ -155,11 +185,11 @@ export function startChaseApp() {
   portrait.addEventListener('change',deviceChanged,{signal:listeners.signal});
   async function shutdown(){
     if(disposed)return;disposed=true;clearInterval(inputPump);pending?.abort();listeners.abort();unsubscribe();stopEvents();detachMenu();detachResults();
-    disableInput();keyboard.dispose();touch.dispose();touchUi.dispose();touchRoot.hidden=true;rotateGuide.hidden=true;unmountLobby();unmountHud();menu.close();result.close();engine.stopRenderLoop(render);city?.dispose();city=undefined;engine.dispose();await adapter.dispose();
+    disableInput();keyboard.dispose();touch.dispose();touchUi.dispose();touchRoot.hidden=true;rotateGuide.hidden=true;unmountLobby();unmountHud();transportUi.dispose();transport.dispose();recovery.reset();menu.close();result.close();engine.stopRenderLoop(render);city?.dispose();city=undefined;engine.dispose();await adapter.dispose();
   }
   window.addEventListener('pagehide',()=>{void shutdown();},{signal:listeners.signal});
   void reloadCity();
   return {shutdown,inspect:()=>({view:adapter.getView(),snapshot:adapter.getSnapshot(),history:[...history],assetState,assetError,
-    renderedFrames,presentation:adapter.presentationDiagnostics(),city:city?.inspect()??null,inputActive:inputEnabled,touch:touch.inspect(),
+    renderedFrames,transport:transport.inspect(),presentation:adapter.presentationDiagnostics(),city:city?.inspect()??null,inputActive:inputEnabled,touch:touch.inspect(),
     held:combineInputSamples({held:keyboard.held(),actions:[]},{held:touch.held(),actions:[]}).held,diagnostics:adapter.diagnostics(),disposed})};
 }

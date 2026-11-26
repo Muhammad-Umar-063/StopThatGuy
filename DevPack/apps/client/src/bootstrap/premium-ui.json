@@ -1,11 +1,34 @@
 {
   "profile": "product-admin",
-  "sourceRoots": ["apps/client/src/bootstrap", "apps/client/src/ui/touch", "apps/client/src/input/touch", "apps/client/src/input/composite", "apps/client/index.html"],
+  "sourceRoots": [
+    "apps/client/src/bootstrap",
+    "apps/client/src/ui/touch",
+    "apps/client/src/input/touch",
+    "apps/client/src/input/composite",
+    "apps/client/index.html",
+    "apps/client/src/ui/interactions",
+    "apps/client/src/presentation/vehicles"
+  ],
   "locale": "en",
   "canonicalMap": "DESIGN.md",
-  "requiredCapabilities": ["Form", "Scrollbar"],
-  "ownership": {"Form": "ui/lobby/lobby.ts", "Scrollbar": "bootstrap/app.css"},
-  "requiredCommands": ["unit", "e2e"],
-  "commands": {"unit": "npm run check", "e2e": "npm run test:chase:browser && npm run test:touch:browser"},
-  "evidence": {"failurePaths": "tests/integration/chase/browser.mjs"}
+  "requiredCapabilities": [
+    "Form",
+    "Scrollbar"
+  ],
+  "ownership": {
+    "Form": "ui/lobby/lobby.ts",
+    "Scrollbar": "bootstrap/app.css"
+  },
+  "requiredCommands": [
+    "unit",
+    "e2e"
+  ],
+  "commands": {
+    "unit": "npm run check",
+    "e2e": "npm run test:chase:browser && npm run test:touch:browser && node tests/integration/batch6/interactions/browser.mjs --dev && node tests/integration/batch6/interactions/browser.mjs --touch && node tests/integration/batch6/interactions/browser.mjs --touch --lift"
+  },
+  "evidence": {
+    "failurePaths": "tests/integration/chase/browser.mjs",
+    "transport": "tests/integration/batch6/interactions/browser.mjs"
+  }
 }

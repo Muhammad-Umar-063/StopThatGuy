@@ -43,3 +43,21 @@ City scenery is provisional; see `../render/city/README.md` for rendering and
 future-task limits. `window.chaseApp.inspect()` exposes read-only acceptance
 diagnostics; it cannot inject poses, controls or results. `shutdown()` releases
 the owned scene, listeners, input controller and network session.
+
+T026 transport feedback uses the same E/touch action-ID sequence and existing
+server cues. Requests remain pending until accepted snapshots confirm ownership
+or a seat. Cumulative ACKs only settle local intent: unchanged state says “No
+transport change confirmed.” Borrowing consent/progress comes from the server's
+borrow point. Clearing local intent does not cancel an already-sent exchange.
+Menu, blur, disconnect and rematch clear local holds. A recovering city retains
+rendering only; a complete connected local record restores controls and focus.
+Disconnected riders keep their identity slot while authoritative bindings remain.
+
+`startChaseApp({world,tuning,endpoint,acceptanceLabel})` supports an explicit,
+labelled acceptance arena in `tests/integration/batch6/interactions/entry.mjs`.
+Production main passes no options. The fixture uses a real server and normal
+controls, but nearby transport and shortened timing are not authored-city proof.
+Run its browser script with `--dev`, `--touch` and/or `--lift`, always through the
+batch6 `run-browser.sh` lock. Root's existing vehicle-authority browser gate covers
+the unchanged authored city separately. Combined T028 recovery still requires
+reviewed integration; this checkout does not contain sibling uncommitted code.

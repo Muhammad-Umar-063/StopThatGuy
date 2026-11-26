@@ -6,7 +6,7 @@
   <title>Stop That Guy!</title><link rel="icon" href="data:," />
 </head>
 <body>
-  <canvas id="renderCanvas" tabindex="0" aria-label="Chase view. Arrow keys move and turn, Shift sprints, F attempts capture, Escape opens the menu." hidden></canvas>
+  <canvas id="renderCanvas" tabindex="0" aria-label="Chase view. Arrow keys move and turn, Shift sprints, E uses transport, F attempts capture, Escape opens the menu." hidden></canvas>
   <main id="lobby" hidden></main>
   <section id="loading" class="stg-lobby" aria-labelledby="loading-title"><div class="lobby-panel">
     <p class="lobby-place">Lisbon · Baixa / Alfama</p><h1 id="loading-title">A chase through Lisbon.</h1>
@@ -16,11 +16,11 @@
   <section id="touch-controls" aria-label="Touch controls" hidden></section>
   <p id="touch-help" class="touch-sr">Hold Forward and Sprint together to run. Dimmed actions are unavailable. Left and Right follow the road cues. Assistive activation toggles held controls; activate again to release.</p>
   <section id="rotate-guide" role="status" hidden><strong>Turn your phone sideways.</strong><p>Landscape makes room for the chase controls. You can still open the menu. The online chase continues.</p></section>
-  <p id="capture-feedback" role="status" aria-live="polite"></p>
+  <div id="chase-feedback"><div id="transport-feedback" hidden></div><p id="capture-feedback" role="status" aria-live="polite"></p></div>
   <dialog id="chase-menu" class="stg-lobby chase-dialog" aria-labelledby="menu-title">
     <p class="lobby-place">Chase menu</p><h1 id="menu-title">Catch your breath.</h1><p>The online chase keeps moving while this menu is open.</p>
     <div class="lobby-actions stack"><button id="resume" type="button" class="primary">Resume chase</button><button id="reduced-motion" type="button" aria-pressed="false">Reduce camera motion</button><button id="quality" type="button">Graphics: medium</button><button id="leave-game" type="button">Leave room</button></div>
-    <p class="field-help">↑ Move · ↓ Brake · ← → Turn or change lane · Shift Sprint · F Capture</p>
+    <p class="field-help">↑ Move · ↓ Brake · ← → Turn or change lane · Shift Sprint · E Transport · F Capture</p>
   </dialog>
   <dialog id="chase-result" class="stg-lobby chase-dialog" aria-labelledby="result-title" aria-describedby="result-description">
     <p class="lobby-place">Chase result</p><h1 id="result-title">The chase has ended.</h1><p id="result-description"></p><p id="rematch-help" class="field-help"></p><p id="result-error" role="alert"></p>
