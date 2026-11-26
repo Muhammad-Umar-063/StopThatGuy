@@ -1,0 +1,53 @@
+// Actual dev and production rendering; invoke through batch6/run-browser.sh.
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {dirname,resolve,delimiter} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {WebSocket} from 'node:http';
+import {build,preview,createServer} from 'vite';
+const HERE=dirname(fileURLToPath(import.meta.url)),ROOT=resolve(HERE,'../../../..'),dev=process.argv.includes('--dev'),lifecycleOnly=process.argv.includes('--lifecycle-only'),RESULTS=resolve(ROOT,'test-results/props',(dev?'dev':'built')+(lifecycleOnly?'-lifecycle':''));
+const URL='http://127.0.0.1:5227/src/render/props/preview.html',report={ok:false,renderMode:'Controlled real WebGL frames for stable software-renderer capture; no FPS benchmark',startedAt:new Date().toISOString(),source:JSON.parse(readFileSync(resolve(ROOT,'assets-source/props/export-report.json'),'utf8')),lifecycleOnly,runtimeHashes:Object.fromEntries(['apps/client/src/render/props/props.ts','apps/client/src/render/props/layout.ts','apps/client/src/render/props/preview.ts','apps/client/src/render/props/readiness.ts','apps/client/src/render/city/scene.ts','apps/client/public/assets/props/lisbon-street.glb'].map(n=>[n,createHash('sha256').update(readFileSync(resolve(ROOT,n))).digest('hex')])),mode:dev?'dev':'built',url:URL,browser:null,renderer:null,views:[],steps:[],errors:[]};mkdirSync(RESULTS,{recursive:true});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),until=async(label,fn,timeout=30000)=>{const end=Date.now()+timeout;while(Date.now()<end){const v=await fn();if(v)return v;await sleep(100);}throw new Error(`Timed out: ${label}`);};
+let server,browser,profile,ws,send,expectedFailure=false;
+const save=()=>writeFileSync(resolve(RESULTS,'browser.json'),JSON.stringify(report,null,2)+'\n');save();
+async function stop(){ws?.close();if(browser?.pid&&browser.exitCode===null&&browser.signalCode===null){const done=new Promise(r=>browser.once('exit',r));browser.kill('SIGTERM');await Promise.race([done,sleep(2000)]);if(browser.exitCode===null&&browser.signalCode===null)browser.kill('SIGKILL');}server?.httpServer?.closeAllConnections();if(server?.close)await Promise.race([server.close(),sleep(3000)]);else if(server?.httpServer)await new Promise(r=>server.httpServer.close(r));if(profile)rmSync(profile,{recursive:true,force:true,maxRetries:3,retryDelay:100});}
+for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{report.failure=`Interrupted by ${signal}`;save();void stop().finally(()=>process.exit(signal==='SIGTERM'?143:130));});
+const timeout=setTimeout(()=>{console.error('Props browser gate exceeded 420 seconds');void stop().finally(()=>process.exit(1));},420000);
+try{
+ const config={configFile:resolve(HERE,'vite.config.mjs')};
+ if(dev){server=await createServer(config);await server.listen();}else{await build(config);server=await preview(config);}
+ const exe=process.env.CHROME_PATH??(process.env.PATH??'').split(delimiter).flatMap(d=>['google-chrome','chromium','chromium-browser'].map(n=>resolve(d,n))).find(existsSync);assert.ok(exe,'Chrome is required');
+ profile=mkdtempSync(resolve(RESULTS,'profile-'));browser=spawn(exe,['--headless=new','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--no-default-browser-check','--disable-extensions','--use-angle=swiftshader','--enable-unsafe-swiftshader',...(process.env.CI?['--no-sandbox']:[]),'about:blank'],{stdio:'ignore'});
+ const port=await until('Chrome',()=>{if(browser.exitCode!==null)throw new Error(`Chrome exited ${browser.exitCode}`);const p=resolve(profile,'DevToolsActivePort');return existsSync(p)?readFileSync(p,'utf8').split('\n')[0]:null;});
+ report.browser=(await(await fetch(`http://127.0.0.1:${port}/json/version`)).json()).Browser;
+ const tab=await(await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json();ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true});});
+ const pending=new Map();let seq=0;send=(method,params={})=>new Promise((res,rej)=>{const id=++seq,t=setTimeout(()=>{pending.delete(id);rej(new Error(`CDP timeout ${method}`));},method==='Page.captureScreenshot'?60000:30000);pending.set(id,m=>{clearTimeout(t);m.error?rej(new Error(m.error.message)):res(m.result);});ws.send(JSON.stringify({id,method,params}));});
+ ws.addEventListener('message',e=>{const m=JSON.parse(String(e.data));if(m.id){pending.get(m.id)?.(m);pending.delete(m.id);return;}const p=m.params??{};if(m.method==='Runtime.exceptionThrown')report.errors.push(p.exceptionDetails?.exception?.description??p.exceptionDetails?.text);if(m.method==='Runtime.consoleAPICalled'&&p.type==='error')report.errors.push(p.args.map(a=>a.value??a.description).join(' '));if(m.method==='Log.entryAdded'&&p.entry?.level==='error'&&!expectedFailure)report.errors.push(`${p.entry.text} (${p.entry.url??'no URL'})`);});
+ const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
+ const snap=()=>evaluate('window.__props.inspect()');
+ const ready=()=>until('props ready',async()=>{const s=await evaluate('window.__props?.inspect()');if(s?.state==='failed')throw new Error(s.failure);return s?.state==='ready';},60000);
+ const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'});writeFileSync(resolve(RESULTS,`${name}.png`),Buffer.from(r.data,'base64'));save();};
+ await send('Runtime.enable');await send('Page.enable');await send('Log.enable');await send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:URL});await ready();
+ const blockerIds=['city-c-arcade-south','city-c-arcade-east','city-c-bank','city-c-quay','city-c-elevador','city-c-hill','city-c-alfama-west','city-c-alfama-north'].sort();
+ if(!lifecycleOnly)for(const quality of ['low','medium'])for(let i=0;i<8;i++){
+  await evaluate(`window.__props.setQuality('${quality}');window.__props.setView(${i});window.__props.renderFrames(2)`);const s=await snap();report.renderer=s.renderer;report.lastState=s;
+  assert.equal(s.city.quality,quality);assert.deepEqual([...s.city.props.blockerIds].sort(),blockerIds);assert.equal(s.city.props.visible.filter(p=>p.kind==='shortcut').length,4);assert.ok(s.city.props.residentCount<=(quality==='low'?2:6));
+  assert.ok(s.drawCalls>0);assert.ok(s.city.timing.indices>0);if(quality==='low'){assert.ok(s.drawCalls<120,`low draws ${s.drawCalls}`);assert.ok(s.city.timing.indices/3<250000,`low triangles ${s.city.timing.indices/3}`);}
+  report.views.push(s);await shot(`${quality}-${i}-${s.scenario.toLowerCase().replaceAll(' ','-')}`);console.log(`PASS ${quality} ${s.scenario}: ${s.drawCalls} draws, ${Math.round(s.city.timing.indices/3)} triangles, ${s.city.props.residentCount} cosmetic adults`);
+ }
+ function pause(){return new Promise(resolve=>{const handler=e=>{const m=JSON.parse(String(e.data));if(m.method==='Fetch.requestPaused'){ws.removeEventListener('message',handler);resolve(m.params.requestId);}};ws.addEventListener('message',handler);});}
+ const pattern={patterns:[{urlPattern:'*assets/props/lisbon-street.glb*',requestStage:'Request'}]};
+ const delayed=pause();await send('Fetch.enable',pattern);await evaluate('void window.__props.reload()');const id=await Promise.race([delayed,sleep(15000).then(()=>{throw new Error('No delayed props request');})]);
+ await evaluate("window.__props.setQuality('low')");await send('Fetch.continueRequest',{requestId:id});await send('Fetch.disable');await ready();assert.equal((await snap()).city.props.quality,'low');report.steps.push('Latest quality applied after delayed real HTTP kit load');
+ const baseline=await snap();for(let i=0;i<3;i++){await evaluate('void window.__props.reload()');await ready();await evaluate('window.__props.renderFrames(2)');await sleep(60);assert.deepEqual((await snap()).scenes,baseline.scenes,'scene/mesh/material/texture/observer plateau');}report.steps.push({name:'Three whole-city reloads plateau',resources:baseline.scenes});
+ expectedFailure=true;const failed=pause();await send('Fetch.enable',pattern);await evaluate('void window.__props.reload()');const failId=await failed;await send('Fetch.fulfillRequest',{requestId:failId,responseCode:404,body:Buffer.from('Intentional test missing prop kit').toString('base64')});await send('Fetch.disable');
+ await until('clear failed state',async()=>(await snap()).state==='failed');const error=await snap();assert.match(error.failure,/props.lisbon-street/);assert.equal(error.scenes.length,0);await shot('load-failure');expectedFailure=false;
+ await evaluate('void window.__props.reload()');await ready();await evaluate('window.__props.renderFrames(2)');assert.deepEqual((await snap()).scenes,baseline.scenes);report.steps.push('Missing prop GLB fails whole load clearly; retry succeeds without resource growth');
+ const cancelled=pause();await send('Fetch.enable',pattern);await evaluate('void window.__props.reload()');const cancelId=await cancelled;await evaluate('window.__props.shutdown()');try{await send('Fetch.continueRequest',{requestId:cancelId});}catch(e){if(!/Invalid InterceptionId|Invalid interception|Invalid requestId/i.test(e.message))throw e;}await send('Fetch.disable');await sleep(200);
+ const final=await snap();assert.equal(final.state,'disposed');assert.equal(final.scenes.length,0);report.steps.push('Cancellation during props HTTP load disposes entire scene; no late attachment');
+ await evaluate('window.__props.reload()');assert.equal((await snap()).state,'disposed');assert.equal((await snap()).scenes.length,0);report.steps.push('Reload after shutdown preserves terminal state and creates no scene');
+ assert.deepEqual(report.errors,[]);report.ok=true;console.log(`PASS props ${report.mode}: ${report.views.length} views / ${report.steps.length} lifecycle checks; fixture only, clean console`);
+}catch(e){report.failure=e instanceof Error?e.message:String(e);console.error(report.failure);process.exitCode=1;if(send)try{const r=await send('Page.captureScreenshot',{format:'png'});writeFileSync(resolve(RESULTS,'failure.png'),Buffer.from(r.data,'base64'));}catch{}}
+finally{clearTimeout(timeout);report.finishedAt=new Date().toISOString();save();await stop();process.exit(process.exitCode??0);}

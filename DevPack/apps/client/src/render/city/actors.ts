@@ -1,4 +1,5 @@
 import type { AuthoritativeSnapshot, PlayerRecord, Pose, RouteProgress, WorldData } from '@stopthatguy/shared';
+import { confirmedVehicleBinding } from '../../presentation/vehicles/binding.js';
 import type { PresentationFrame } from '../../presentation/index.js';
 import type { Character } from '../characters/character.js';
 import type { CharacterPresentation } from '../characters/animation.js';
@@ -45,7 +46,7 @@ export function createCityActors(world:WorldData,characters:Character[],robber:C
     const scooterFrame:VehiclePresentation=carrying?lastScooter!:transferring&&lastScooter?{...lastScooter,speedMps:0}:{position:hidden,yaw:0,speedMps:0,steeringRadians:0};
     robberScooter.update(dt,scooterFrame,distance(scooterFrame.position));
     vehicleFrames.set('robber:scooter',{visual:robberScooter,frame:scooterFrame});
-    const players=snapshot?.players.filter(p=>p.connection==='connected')??[];
+    const players=snapshot?.players.filter(p=>p.connection!=='left')??[];
     function show(index:number,id:string,pose:Pose|undefined,speed:number,vehicleId:string|null,seatIndex:number|null,player?:PlayerRecord){
       const s=slots[index]!;
       const newIdentity=s.id!==id;
@@ -56,6 +57,7 @@ export function createCityActors(world:WorldData,characters:Character[],robber:C
         const seats=target.visual.definition.seats;
         const seat=seatIndex===null?seats.find(s=>s.role!=='passenger'):seats.filter(s=>s.role==='passenger')[seatIndex];
         if(seat){s.rider.attach(target.visual,seat.id,newIdentity);s.vehicleId=vehicleId;}
+        else {s.rider.reset();s.vehicleId=null;s.foot=foot(pose,speed);s.character.update(0,s.foot,distance(pose.position));return;}
       }else{
         s.foot=foot(pose,speed);
         s.rider.detach();
@@ -74,7 +76,9 @@ export function createCityActors(world:WorldData,characters:Character[],robber:C
       if(i<0)i=slots.slice(0,characters.length).findIndex((s,j)=>!assigned.has(j)&&!players.some(p=>p.id===s.id));
       if(i<0)continue;assigned.add(i);
       const pose=(p.id===localId?shown?.local?.pose:shown?.players.find(x=>x.id===p.id)?.pose)??p.pose;
-      show(i,p.id,pose,p.speedMps,p.vehicleId,p.seatIndex,p);
+      const binding=snapshot&&confirmedVehicleBinding(snapshot,p);
+      if(p.vehicleId&&!binding){slots[i]!.rider.reset();slots[i]!.vehicleId=null;}
+      show(i,p.id,pose,p.speedMps,binding?.vehicle.id??null,binding?.seatIndex??null,p);
     }
     for(let i=0;i<characters.length;i++)if(!assigned.has(i))show(i,`preview:${i}`,!snapshot&&i===0?initial:undefined,0,null,null);
     show(characters.length,'robber',robberPose,r?.speedMps??0,r?.locomotion==='scooter'?'robber:scooter':null,null);

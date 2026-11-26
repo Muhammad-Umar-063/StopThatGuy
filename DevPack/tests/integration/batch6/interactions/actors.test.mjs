@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {FIXTURE_WORLD,FIXTURE_CHASE_SNAPSHOT} from '@stopthatguy/test-support';
+import {loadVehicle} from '../../../../apps/client/src/render/vehicles/vehicle.ts';
+import {loadCharacter} from '../../../../apps/client/src/render/characters/character.ts';
+import {createCityActors} from '../../../../apps/client/src/render/city/actors.ts';
+import {fixture} from '../../batch5/riding/fixture.mjs';
+test('real rigs retain disconnected rider slot, anchors and contacts; invalid binding detaches',async()=>fixture(async scene=>{
+ const s=structuredClone(FIXTURE_CHASE_SNAPSHOT),world=FIXTURE_WORLD;
+ const players=await Promise.all([0,1,2].map(()=>loadCharacter(scene,'player'))),robber=await loadCharacter(scene,'robber');
+ const vehicles=await Promise.all(world.spawns.filter(x=>x.kind==='vehicle').map(x=>loadVehicle(scene,x.vehicleType))),scooter=await loadVehicle(scene,'scooter');
+ const actors=createCityActors(world,players,robber,vehicles,scooter);
+ for(const v of s.vehicles)v.id=world.spawns.find(x=>x.kind==='vehicle'&&x.vehicleType===v.type).id;
+ const v=s.vehicles.find(v=>v.type==='bicycle'),p=s.players[1];p.vehicleId=v.id;p.locomotion='bicycle';p.seatIndex=null;v.ownerId=p.id;p.pose=structuredClone(v.pose);
+ const render=()=>actors.render(.1,s,s.players[0].id,null,()=>4,s.players[0].pose),rider=()=>actors.inspect().riders.find(r=>r.id===p.id);
+ for(let i=0;i<10;i++)render();const before=rider();assert.equal(before.phase,'riding');assert.ok(before.contacts.every(c=>c.errorM<.012));
+ p.connection='disconnected';s.players[0].connection='left';for(let i=0;i<10;i++)render();assert.equal(rider().phase,'riding');assert.equal(rider().vehicleId,v.id);assert.equal(rider().blend,1);assert.ok(rider().contacts.every(c=>c.errorM<.012));
+ p.connection='connected';render();assert.equal(rider().phase,'riding');v.ownerId=null;render();assert.equal(rider().phase,'onFoot');assert.equal(rider().vehicleId,null);
+ p.connection='left';render();assert.equal(rider(),undefined);actors.reset();assert.ok(actors.inspect().riders.every(r=>r.phase==='onFoot'));actors.dispose();for(const c of [...players,robber])c.dispose();for(const v of [...vehicles,scooter])v.dispose();
+}));

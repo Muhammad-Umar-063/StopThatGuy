@@ -1,0 +1,1265 @@
+{
+  "transport/dev-borrow": {
+    "mode": "dev-borrow",
+    "quick": false,
+    "dataSource": "labelled fixture arena; real independent rooms/server rules/keyboard and touch inputs; nearby transport; production app with explicit test options",
+    "ok": true,
+    "checks": [
+      {
+        "name": "keyboard/touch authoritative request, progress, confirmation and independent observer binding",
+        "details": true
+      },
+      {
+        "name": "safe exit and menu focus/input lifecycle",
+        "details": true
+      },
+      {
+        "name": "room and app cleanup",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92"
+  },
+  "transport/dev-touch-borrow": {
+    "mode": "dev-touch-borrow",
+    "quick": false,
+    "dataSource": "labelled fixture arena; real independent rooms/server rules/keyboard and touch inputs; nearby transport; production app with explicit test options",
+    "ok": true,
+    "checks": [
+      {
+        "name": "keyboard/touch authoritative request, progress, confirmation and independent observer binding",
+        "details": true
+      },
+      {
+        "name": "transport feedback separation at 640x360",
+        "details": true
+      },
+      {
+        "name": "safe exit and menu focus/input lifecycle",
+        "details": true
+      },
+      {
+        "name": "room and app cleanup",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92"
+  },
+  "transport/dev-lift": {
+    "mode": "dev-lift",
+    "quick": false,
+    "dataSource": "labelled fixture arena; real independent rooms/server rules/keyboard and touch inputs; nearby transport; production app with explicit test options",
+    "ok": true,
+    "checks": [
+      {
+        "name": "keyboard/touch authoritative request, progress, confirmation and independent observer binding",
+        "details": true
+      },
+      {
+        "name": "moving lift has no exit cue",
+        "details": true
+      },
+      {
+        "name": "safe exit and menu focus/input lifecycle",
+        "details": true
+      },
+      {
+        "name": "room and app cleanup",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92"
+  },
+  "transport/built-borrow": {
+    "mode": "built-borrow",
+    "quick": false,
+    "dataSource": "labelled fixture arena; real independent rooms/server rules/keyboard and touch inputs; nearby transport; production app with explicit test options",
+    "ok": true,
+    "checks": [
+      {
+        "name": "keyboard/touch authoritative request, progress, confirmation and independent observer binding",
+        "details": true
+      },
+      {
+        "name": "safe exit and menu focus/input lifecycle",
+        "details": true
+      },
+      {
+        "name": "room and app cleanup",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92"
+  },
+  "transport/built-touch-borrow": {
+    "mode": "built-touch-borrow",
+    "quick": false,
+    "dataSource": "labelled fixture arena; real independent rooms/server rules/keyboard and touch inputs; nearby transport; production app with explicit test options",
+    "ok": true,
+    "checks": [
+      {
+        "name": "keyboard/touch authoritative request, progress, confirmation and independent observer binding",
+        "details": true
+      },
+      {
+        "name": "transport feedback separation at 640x360",
+        "details": true
+      },
+      {
+        "name": "safe exit and menu focus/input lifecycle",
+        "details": true
+      },
+      {
+        "name": "room and app cleanup",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92"
+  },
+  "transport/built-touch-lift": {
+    "mode": "built-touch-lift",
+    "quick": false,
+    "dataSource": "labelled fixture arena; real independent rooms/server rules/keyboard and touch inputs; nearby transport; production app with explicit test options",
+    "ok": true,
+    "checks": [
+      {
+        "name": "keyboard/touch authoritative request, progress, confirmation and independent observer binding",
+        "details": true
+      },
+      {
+        "name": "transport feedback separation at 640x360",
+        "details": true
+      },
+      {
+        "name": "moving lift has no exit cue",
+        "details": true
+      },
+      {
+        "name": "safe exit and menu focus/input lifecycle",
+        "details": true
+      },
+      {
+        "name": "room and app cleanup",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92"
+  },
+  "authored-city/dev": {
+    "mode": "dev",
+    "quick": false,
+    "dataSource": "independent real rooms; authored city/default rules; keyboard lobby and keyboard/touch road movement; assembled prediction/riding; no mounted prediction",
+    "ok": true,
+    "checks": [
+      {
+        "name": "normal app keyboard E mounts authored public bicycle; independent session agrees",
+        "details": true
+      },
+      {
+        "name": "mounted road movement, braking and safe dismount remain authoritative",
+        "details": true
+      },
+      {
+        "name": "room and app cleanup",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92"
+  },
+  "authored-city/built": {
+    "mode": "built",
+    "quick": false,
+    "dataSource": "independent real rooms; authored city/default rules; keyboard lobby and keyboard/touch road movement; assembled prediction/riding; no mounted prediction",
+    "ok": true,
+    "checks": [
+      {
+        "name": "normal app keyboard E mounts authored public bicycle; independent session agrees",
+        "details": true
+      },
+      {
+        "name": "mounted road movement, braking and safe dismount remain authoritative",
+        "details": true
+      },
+      {
+        "name": "room and app cleanup",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92"
+  },
+  "authored-city/built-touch": {
+    "mode": "built-touch",
+    "quick": false,
+    "dataSource": "independent real rooms; authored city/default rules; keyboard lobby and keyboard/touch road movement; assembled prediction/riding; no mounted prediction",
+    "ok": true,
+    "checks": [
+      {
+        "name": "normal app touch mounts authored public bicycle; independent session agrees",
+        "details": true
+      },
+      {
+        "name": "mounted road movement, braking and safe dismount remain authoritative",
+        "details": true
+      },
+      {
+        "name": "room and app cleanup",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92"
+  },
+  "chase/dev": {
+    "mode": "dev",
+    "quick": false,
+    "dataSource": "real server; authored city/default rules; deterministic route seed 4",
+    "ok": true,
+    "checks": [
+      {
+        "name": "keyboard create/join/ready/start with two independent server sessions; countdown and intro accepted",
+        "details": true
+      },
+      {
+        "name": "Escape menu, arrow navigation, Enter setting and focus restoration; standard Tab",
+        "details": true
+      },
+      {
+        "name": "unmodified city legal keyboard shortcut interception + same authoritative capture result",
+        "details": {
+          "terminal": {
+            "outcome": "capture",
+            "reason": "captured",
+            "winnerId": "dizRBAY2d",
+            "resolvedAtTick": 5641,
+            "awards": [],
+            "stats": [],
+            "deductions": []
+          },
+          "seenEdges": [
+            "city-e-bank-out",
+            "city-e-market-west-b-back",
+            "city-e-arcade-back",
+            "city-e-west-south-a-back"
+          ],
+          "robberPositions": 739
+        }
+      },
+      {
+        "name": "independent practice uses same server/world/default timing and reaches escape",
+        "details": {
+          "outcome": "noWinner",
+          "reason": "escaped",
+          "winnerId": null,
+          "resolvedAtTick": 5883,
+          "awards": [],
+          "stats": [],
+          "deductions": []
+        }
+      },
+      {
+        "name": "host-only result retry returns both clients to lobby and resets scene resources",
+        "details": true
+      },
+      {
+        "name": "asset loading failure, keyboard retry and successful recovery",
+        "details": true
+      },
+      {
+        "name": "old protocol rejected",
+        "details": true
+      },
+      {
+        "name": "server failure is readable and cleanup releases sessions/listeners/scene",
+        "details": true
+      },
+      {
+        "name": "keyboard retry after server recovery creates a real room; explicit leave clears it",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92",
+    "startEdge": "city-e-bank-out",
+    "interception": [
+      {
+        "tick": 5548,
+        "gap": -9.406562509786148,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5548,
+        "gap": -9.406562509786148,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5552,
+        "gap": -8.873229176452815,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5554,
+        "gap": -8.606562509786148,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5556,
+        "gap": -8.339895843119482,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5560,
+        "gap": -7.806562509786148,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5562,
+        "gap": -7.539895843119481,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5564,
+        "gap": -7.273229176452815,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5566,
+        "gap": -7.006562509786148,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5568,
+        "gap": -6.7398958431194815,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5572,
+        "gap": -6.206562509786148,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5574,
+        "gap": -5.939895843119482,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5576,
+        "gap": -5.673229176452814,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5579,
+        "gap": -5.273229176452813,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5581,
+        "gap": -5.0065625097861455,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5583,
+        "gap": -4.739895843119481,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5585,
+        "gap": -4.473229176452814,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5589,
+        "gap": -3.939895843119481,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5591,
+        "gap": -3.673229176452814,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5595,
+        "gap": -3.139895843119481,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5597,
+        "gap": -2.8732291764528144,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5602,
+        "gap": -2.2065625097861474,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5604,
+        "gap": -1.9398958431194817,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5606,
+        "gap": -1.6732291764528142,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5610,
+        "gap": -1.139895843119481,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5612,
+        "gap": -0.8732291764528153,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5614,
+        "gap": -0.6065625097861478,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5616,
+        "gap": -0.3398958431194803,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5618,
+        "gap": -0.0732291764528128,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5620,
+        "gap": 0.1934374902138547,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5622,
+        "gap": 0.4423263791027434,
+        "playerSpeed": 0.5333333333333333,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5626,
+        "gap": 0.833437490213857,
+        "playerSpeed": 1.5999999999999999,
+        "robberSpeed": 4,
+        "canCapture": true
+      },
+      {
+        "tick": 5626,
+        "gap": 0.833437490213857,
+        "playerSpeed": 1.5999999999999999,
+        "robberSpeed": 4,
+        "canCapture": true
+      },
+      {
+        "tick": 5630,
+        "gap": 1.0823263791027475,
+        "playerSpeed": 2.6666666666666665,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5631,
+        "gap": 1.1223263791027485,
+        "playerSpeed": 2.933333333333333,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5633,
+        "gap": 1.1756597124360813,
+        "playerSpeed": 3.4666666666666663,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5635,
+        "gap": 1.1934374902138618,
+        "playerSpeed": 3.9999999999999996,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5639,
+        "gap": 1.1934374902138654,
+        "playerSpeed": 4,
+        "robberSpeed": 4,
+        "canCapture": false
+      }
+    ]
+  },
+  "chase/built": {
+    "mode": "built",
+    "quick": false,
+    "dataSource": "real server; authored city/default rules; deterministic route seed 4",
+    "ok": true,
+    "checks": [
+      {
+        "name": "keyboard create/join/ready/start with two independent server sessions; countdown and intro accepted",
+        "details": true
+      },
+      {
+        "name": "Escape menu, arrow navigation, Enter setting and focus restoration; standard Tab",
+        "details": true
+      },
+      {
+        "name": "unmodified city legal keyboard shortcut interception + same authoritative capture result",
+        "details": {
+          "terminal": {
+            "outcome": "capture",
+            "reason": "captured",
+            "winnerId": "EJsUNAM-N",
+            "resolvedAtTick": 5644,
+            "awards": [],
+            "stats": [],
+            "deductions": []
+          },
+          "seenEdges": [
+            "city-e-bank-out",
+            "city-e-market-west-b-back",
+            "city-e-arcade-back",
+            "city-e-west-south-a-back"
+          ],
+          "robberPositions": 747
+        }
+      },
+      {
+        "name": "independent practice uses same server/world/default timing and reaches escape",
+        "details": {
+          "outcome": "noWinner",
+          "reason": "escaped",
+          "winnerId": null,
+          "resolvedAtTick": 5883,
+          "awards": [],
+          "stats": [],
+          "deductions": []
+        }
+      },
+      {
+        "name": "host-only result retry returns both clients to lobby and resets scene resources",
+        "details": true
+      },
+      {
+        "name": "asset loading failure, keyboard retry and successful recovery",
+        "details": true
+      },
+      {
+        "name": "old protocol rejected",
+        "details": true
+      },
+      {
+        "name": "server failure is readable and cleanup releases sessions/listeners/scene",
+        "details": true
+      },
+      {
+        "name": "keyboard retry after server recovery creates a real room; explicit leave clears it",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92",
+    "startEdge": "city-e-bank-out",
+    "interception": [
+      {
+        "tick": 5548,
+        "gap": -9.506204791786162,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5550,
+        "gap": -9.239538125119495,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5554,
+        "gap": -8.706204791786162,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5556,
+        "gap": -8.439538125119494,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5560,
+        "gap": -7.906204791786162,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5562,
+        "gap": -7.639538125119495,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5564,
+        "gap": -7.3728714584528285,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5566,
+        "gap": -7.106204791786162,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5568,
+        "gap": -6.839538125119495,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5570,
+        "gap": -6.572871458452829,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5572,
+        "gap": -6.306204791786162,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5573,
+        "gap": -6.172871458452828,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5577,
+        "gap": -5.639538125119494,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5579,
+        "gap": -5.372871458452827,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5581,
+        "gap": -5.106204791786159,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5583,
+        "gap": -4.839538125119494,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5585,
+        "gap": -4.572871458452828,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5587,
+        "gap": -4.306204791786161,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5589,
+        "gap": -4.039538125119495,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5591,
+        "gap": -3.772871458452828,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5593,
+        "gap": -3.5062047917861614,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5595,
+        "gap": -3.239538125119495,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5599,
+        "gap": -2.7062047917861616,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5599,
+        "gap": -2.7062047917861616,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5604,
+        "gap": -2.0395381251194955,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5606,
+        "gap": -1.772871458452828,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5608,
+        "gap": -1.5062047917861623,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5610,
+        "gap": -1.2395381251194948,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5612,
+        "gap": -0.9728714584528291,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5614,
+        "gap": -0.7062047917861616,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5616,
+        "gap": -0.4395381251194941,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5618,
+        "gap": -0.1728714584528266,
+        "playerSpeed": 0,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5622,
+        "gap": 0.35601743043606326,
+        "playerSpeed": 0.26666666666666666,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5624,
+        "gap": 0.587128541547175,
+        "playerSpeed": 0.8,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5628,
+        "gap": 0.9426840971027328,
+        "playerSpeed": 1.8666666666666665,
+        "robberSpeed": 4,
+        "canCapture": true
+      },
+      {
+        "tick": 5628,
+        "gap": 0.9426840971027328,
+        "playerSpeed": 1.8666666666666665,
+        "robberSpeed": 4,
+        "canCapture": true
+      },
+      {
+        "tick": 5632,
+        "gap": 1.1560174304360675,
+        "playerSpeed": 2.933333333333333,
+        "robberSpeed": 4,
+        "canCapture": true
+      },
+      {
+        "tick": 5634,
+        "gap": 1.209350763769402,
+        "playerSpeed": 3.4666666666666663,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5638,
+        "gap": 1.2271285415471826,
+        "playerSpeed": 4,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5638,
+        "gap": 1.2271285415471826,
+        "playerSpeed": 4,
+        "robberSpeed": 4,
+        "canCapture": false
+      },
+      {
+        "tick": 5642,
+        "gap": 1.2271285415471844,
+        "playerSpeed": 4,
+        "robberSpeed": 4,
+        "canCapture": false
+      }
+    ]
+  },
+  "touch/dev": {
+    "mode": "dev",
+    "quick": false,
+    "dataSource": "real server; authored city/default rules; deterministic route seed 4",
+    "ok": true,
+    "checks": [
+      {
+        "name": "real touch lobby/start, minimum targets and HUD separation",
+        "details": [
+          [
+            {
+              "id": "touch-forward",
+              "x": 80,
+              "y": 258,
+              "w": 60,
+              "h": 56
+            },
+            {
+              "id": "touch-left",
+              "x": 12,
+              "y": 322,
+              "w": 60,
+              "h": 56
+            },
+            {
+              "id": "touch-brake",
+              "x": 80,
+              "y": 322,
+              "w": 60,
+              "h": 56
+            },
+            {
+              "id": "touch-right",
+              "x": 148,
+              "y": 322,
+              "w": 60,
+              "h": 56
+            },
+            {
+              "id": "touch-sprint",
+              "x": 656,
+              "y": 258,
+              "w": 84,
+              "h": 56
+            },
+            {
+              "id": "touch-capture",
+              "x": 748,
+              "y": 258,
+              "w": 84,
+              "h": 56
+            },
+            {
+              "id": "touch-interact",
+              "x": 656,
+              "y": 322,
+              "w": 84,
+              "h": 56
+            },
+            {
+              "id": "touch-sabotage",
+              "x": 748,
+              "y": 322,
+              "w": 84,
+              "h": 56
+            }
+          ],
+          [
+            {
+              "id": "hud-top",
+              "x": 12,
+              "y": 8,
+              "w": 820,
+              "h": 68.390625
+            }
+          ],
+          [
+            {
+              "id": "hud-directions hud-plaque",
+              "x": 12,
+              "y": 214,
+              "w": 820,
+              "h": 32
+            }
+          ],
+          [
+            {
+              "id": "open-menu",
+              "x": 756,
+              "y": 8,
+              "w": 76,
+              "h": 48
+            }
+          ]
+        ]
+      },
+      {
+        "name": "emulated safe-area insets and small landscape target sizes",
+        "details": true
+      },
+      {
+        "name": "trusted multitouch forward+sprint+action, independent finger release",
+        "details": true
+      },
+      {
+        "name": "mixed keyboard/touch holds and monotonic server-acknowledged action IDs",
+        "details": {
+          "id1": 1,
+          "id2": 2,
+          "id3": 3
+        }
+      },
+      {
+        "name": "pointer capture outside target, cancellation and native lost-capture clear all input",
+        "details": true
+      },
+      {
+        "name": "real background/visibility suspension requires fresh input",
+        "details": true
+      },
+      {
+        "name": "rotation guidance/menu, touch menu release, keyboard Escape focus restoration",
+        "details": true
+      },
+      {
+        "name": "assistive activation toggles held controls through a real send tick",
+        "details": true
+      },
+      {
+        "name": "authoritative result/rematch and server disconnect release active touches",
+        "details": true
+      },
+      {
+        "name": "idempotent cleanup releases pointer capture, listeners, scene and session",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92",
+    "pointerTrace": [
+      {
+        "type": "pointerdown",
+        "id": 14,
+        "target": "touch-forward",
+        "trusted": true
+      },
+      {
+        "type": "gotpointercapture",
+        "id": 14,
+        "target": "touch-forward",
+        "trusted": true
+      },
+      {
+        "type": "pointermove",
+        "id": 14,
+        "target": "touch-forward",
+        "trusted": true
+      },
+      {
+        "type": "lostpointercapture",
+        "id": 14,
+        "target": "touch-forward",
+        "trusted": true
+      },
+      {
+        "type": "pointermove",
+        "id": 14,
+        "target": "renderCanvas",
+        "trusted": true
+      }
+    ]
+  },
+  "touch/built": {
+    "mode": "built",
+    "quick": false,
+    "dataSource": "real server; authored city/default rules; deterministic route seed 4",
+    "ok": true,
+    "checks": [
+      {
+        "name": "real touch lobby/start, minimum targets and HUD separation",
+        "details": [
+          [
+            {
+              "id": "touch-forward",
+              "x": 80,
+              "y": 258,
+              "w": 60,
+              "h": 56
+            },
+            {
+              "id": "touch-left",
+              "x": 12,
+              "y": 322,
+              "w": 60,
+              "h": 56
+            },
+            {
+              "id": "touch-brake",
+              "x": 80,
+              "y": 322,
+              "w": 60,
+              "h": 56
+            },
+            {
+              "id": "touch-right",
+              "x": 148,
+              "y": 322,
+              "w": 60,
+              "h": 56
+            },
+            {
+              "id": "touch-sprint",
+              "x": 656,
+              "y": 258,
+              "w": 84,
+              "h": 56
+            },
+            {
+              "id": "touch-capture",
+              "x": 748,
+              "y": 258,
+              "w": 84,
+              "h": 56
+            },
+            {
+              "id": "touch-interact",
+              "x": 656,
+              "y": 322,
+              "w": 84,
+              "h": 56
+            },
+            {
+              "id": "touch-sabotage",
+              "x": 748,
+              "y": 322,
+              "w": 84,
+              "h": 56
+            }
+          ],
+          [
+            {
+              "id": "hud-top",
+              "x": 12,
+              "y": 8,
+              "w": 820,
+              "h": 68.390625
+            }
+          ],
+          [
+            {
+              "id": "hud-directions hud-plaque",
+              "x": 12,
+              "y": 214,
+              "w": 820,
+              "h": 32
+            }
+          ],
+          [
+            {
+              "id": "open-menu",
+              "x": 756,
+              "y": 8,
+              "w": 76,
+              "h": 48
+            }
+          ]
+        ]
+      },
+      {
+        "name": "emulated safe-area insets and small landscape target sizes",
+        "details": true
+      },
+      {
+        "name": "trusted multitouch forward+sprint+action, independent finger release",
+        "details": true
+      },
+      {
+        "name": "mixed keyboard/touch holds and monotonic server-acknowledged action IDs",
+        "details": {
+          "id1": 1,
+          "id2": 2,
+          "id3": 3
+        }
+      },
+      {
+        "name": "pointer capture outside target, cancellation and native lost-capture clear all input",
+        "details": true
+      },
+      {
+        "name": "real background/visibility suspension requires fresh input",
+        "details": true
+      },
+      {
+        "name": "rotation guidance/menu, touch menu release, keyboard Escape focus restoration",
+        "details": true
+      },
+      {
+        "name": "assistive activation toggles held controls through a real send tick",
+        "details": true
+      },
+      {
+        "name": "authoritative result/rematch and server disconnect release active touches",
+        "details": true
+      },
+      {
+        "name": "idempotent cleanup releases pointer capture, listeners, scene and session",
+        "details": true
+      }
+    ],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.92",
+    "pointerTrace": [
+      {
+        "type": "pointerdown",
+        "id": 14,
+        "target": "touch-forward",
+        "trusted": true
+      },
+      {
+        "type": "gotpointercapture",
+        "id": 14,
+        "target": "touch-forward",
+        "trusted": true
+      },
+      {
+        "type": "pointermove",
+        "id": 14,
+        "target": "touch-forward",
+        "trusted": true
+      },
+      {
+        "type": "lostpointercapture",
+        "id": 14,
+        "target": "touch-forward",
+        "trusted": true
+      },
+      {
+        "type": "pointermove",
+        "id": 14,
+        "target": "renderCanvas",
+        "trusted": true
+      }
+    ]
+  }
+}

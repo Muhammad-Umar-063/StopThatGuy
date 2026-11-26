@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "description": "Original Lisbon street furniture, static cosmetic adults and foot-only wayfinding; visual-only. User art approval/device performance pending.",
+  "assets": [
+    {
+      "id": "props.lisbon-street",
+      "kind": "model",
+      "runtimePath": "assets/props/lisbon-street.glb",
+      "source": {
+        "path": "assets-source/props/model.mjs",
+        "url": null
+      },
+      "creator": "Chat C (Codex), original AI-assisted procedural art for Stop That Guy!",
+      "origin": "self-authored",
+      "license": {
+        "id": "LicenseRef-Project-Original",
+        "textPath": "assets/licenses/props/ORIGINAL.txt",
+        "url": null
+      },
+      "attribution": {
+        "required": false,
+        "text": null
+      },
+      "modifications": "Original rounded furniture, neutral adult silhouettes and geometric A PÉ sign/pictograms; two resolutions, one shared vertex palette, no image textures. Reuses unmodified original project surface primitives. Metres/Y-up/+Z-forward, X reflection and reversed winding for glTF. Collision remains authored world data.",
+      "fileSizeBytes": 665088,
+      "generatorTermsCheckedAt": null,
+      "technical": {
+        "triangles": 16952,
+        "lods": 2,
+        "materials": 1,
+        "textureSizes": [],
+        "animations": []
+      }
+    }
+  ]
+}

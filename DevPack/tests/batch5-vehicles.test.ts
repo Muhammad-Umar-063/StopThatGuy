@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { WORLD_SCHEMA_VERSION, DEFAULT_TUNING, type WorldData } from '@stopthatguy/shared';
+import { WORLD_SCHEMA_VERSION, DEFAULT_TUNING, CONFIG_VERSION, type WorldData } from '@stopthatguy/shared';
 import { LISBON_CITY_WORLD } from '@stopthatguy/world';
 import { validateWorldData } from '@stopthatguy/test-support';
 import { vehicleArena, vehicleGame } from './integration/batch5/vehicles/fixture.js';
 
 test('vehicle world schema migration accepts legacy data without markers and validates explicit adult consent', () => {
   assert.equal(WORLD_SCHEMA_VERSION, 2);
-  assert.equal(DEFAULT_TUNING.configVersion, 'provisional-5');
+  assert.equal(DEFAULT_TUNING.configVersion, CONFIG_VERSION);
   assert.equal(LISBON_CITY_WORLD.worldVersion, 'lisbon-city-2');
   assert.equal(validateWorldData(LISBON_CITY_WORLD).ok, true);
   const current = structuredClone(LISBON_CITY_WORLD);

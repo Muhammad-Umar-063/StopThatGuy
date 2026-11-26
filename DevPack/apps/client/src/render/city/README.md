@@ -38,3 +38,13 @@ synchronously with the enclosing snapshot. Server geometry LOS uses torso-height
 segments and the same authored box/cylinder helper as capture, independently of
 camera/frustum/facing/range. Existing HUD 'In sight' means that geometric LOS.
 `canCapture` indicates readiness to start only, never wind-up progress.
+
+## T027 street props
+
+The scene additionally loads the registered original `props.lisbon-street` kit.
+Furniture and sparse static cosmetic adults stay outside route/camera corridors;
+foot-only signs and all authored building boundary treatments remain at low quality.
+The world, actor API and automatic camera are unchanged. Props own their instances
+and load/disposal lifecycle; `inspect().props` exposes budgets and world references.
+See `../props/README.md` and its evidence for quality limits, source/provenance,
+real rendered contact checks and remaining final-city/crowd scope.

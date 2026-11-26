@@ -1,0 +1,21 @@
+npm run check: exit 0, via batch6 run-browser.sh
+New tests executed in the ordinary test glob:
+✔ real rigs retain disconnected rider slot, anchors and contacts; invalid binding detaches (1567.320337ms)
+✔ real server peers: competing exchange, explicit malformed rejection, local cancellation and rematch (4877.60069ms)
+✔ competing copy clears as soon as the authoritative vehicle becomes available (4.453537ms)
+✔ recovery retains rendering but requires complete current authority for input (1.715981ms)
+
+> smoke
+> tsx --conditions=stopthatguy-source scripts/smoke.ts
+
+✔ build output: server and client builds present
+✔ browser: /usr/bin/google-chrome
+✔ server health: GET /health on port 39589 → {"status":"ok","protocolVersion":2,"configVersion":"provisional-5","worldVersion":"lisbon-city-2"} (expected {"status":"ok","protocolVersion":2,"configVersion":"provisional-5"})
+✔ client preview: serving the production build at http://127.0.0.1:35705/
+✔ browser started: Chrome/154.0.8037.92 (headless, SwiftShader WebGL)
+✔ renderer started: html[data-renderer] = "running"
+✔ status label: "Lisbon · online chase · protocol v2"
+✔ render loop advancing: 7 callbacks over 1058.4 ms = 6.61 FPS (minimum 5)
+✔ no console errors: no errors, exceptions or failed resources
+
+Smoke check passed

@@ -305,7 +305,7 @@ describe("default road simulation on the authored street", () => {
     custom.step(state, [input(1)], getFixedDeltaMs(IMMEDIATE_TUNING));
     assert.deepEqual(custom.readSerializableState(state).players[0]!.pose, before);
     assert.deepEqual(custom.queryLegalActions(state, PLAYERS.ana), {
-      left: { kind: "none" }, right: { kind: "none" }, canSprint: false, interact: null, canCapture: false, canSabotage: false,
+      left: { kind: "none" }, right: { kind: "none" }, canSprint: false, interact: null, canCapture: false, canSabotage: true,
     });
     const normal = sim.createInitialState(makeSetup({ world: FIRST_STREET_WORLD, tuning: IMMEDIATE_TUNING }));
     sim.step(normal, [], getFixedDeltaMs(IMMEDIATE_TUNING));
